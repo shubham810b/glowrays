@@ -1,5 +1,3 @@
-export type CurrencyCode = 'INR' | 'USD';
-
 export type AppTab = 'home' | 'products' | 'bundle' | 'cart';
 
 export interface NutritionPerPack {
@@ -25,7 +23,6 @@ export interface ProductSlot {
   category: string;
   badge: string;
   priceINR: number;
-  priceUSD: number;
   stock: number;
   image: string;
   themeBg: string;
@@ -35,7 +32,6 @@ export interface ProductSlot {
   reviewCount: number;
   weeklySales: number[];
   monthlySales: number[];
-  isActive: boolean;
 }
 
 export interface CartItem {
@@ -44,7 +40,6 @@ export interface CartItem {
   title: string;
   subtitle: string;
   unitPriceINR: number;
-  unitPriceUSD: number;
   quantity: number;
   image: string;
   themeBg: string;
@@ -61,8 +56,6 @@ export interface OrderActivity {
   notes?: string;
   items: CartItem[];
   totalINR: number;
-  totalUSD: number;
-  currency: CurrencyCode;
   createdAt: string;
   whatsappUrl: string;
   messagePreview: string;
@@ -73,8 +66,6 @@ export interface StoreSettings {
   clubTag: string;
   adminWhatsApp: string;
   whatsappConfigured: boolean;
-  currency: CurrencyCode;
-  supportNote: string;
 }
 
 export interface CustomerCheckoutInfo {
@@ -94,4 +85,3 @@ export interface NotificationScheduleConfig {
   targetAction: NotificationTargetAction;
   lastTriggeredDate: string | null;
 }
-

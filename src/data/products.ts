@@ -3,9 +3,8 @@ import { ProductSlot, OrderActivity } from '../types';
 /**
  * GLOWRAYS — 5 PRODUCT SLOTS (REFERENCE DATA)
  * -------------------------------------------
- * These 5 slots are pre-filled with reference products matching the Glowrays
- * snack club design theme. Replace any slot here later when your real catalog
- * is ready, OR edit any slot directly from the Admin tab in the app!
+ * Update any of these 5 slots directly in this file when your real catalog
+ * is ready.
  */
 export const REFERENCE_PRODUCT_SLOTS: ProductSlot[] = [
   {
@@ -32,7 +31,6 @@ export const REFERENCE_PRODUCT_SLOTS: ProductSlot[] = [
     category: 'Crunch Bites',
     badge: 'Bestseller',
     priceINR: 449,
-    priceUSD: 5.5,
     stock: 72,
     image: './products/slot-1-matcha.jpg',
     themeBg: '#153D2A',
@@ -41,8 +39,7 @@ export const REFERENCE_PRODUCT_SLOTS: ProductSlot[] = [
     rating: 4.9,
     reviewCount: 142,
     weeklySales: [18, 22, 16, 24, 29, 25, 31],
-    monthlySales: [14, 19, 17, 23, 21, 28, 25, 30, 34],
-    isActive: true
+    monthlySales: [14, 19, 17, 23, 21, 28, 25, 30, 34]
   },
   {
     slotNumber: 2,
@@ -68,7 +65,6 @@ export const REFERENCE_PRODUCT_SLOTS: ProductSlot[] = [
     category: 'Fruit Chews',
     badge: 'Trending',
     priceINR: 399,
-    priceUSD: 5.0,
     stock: 64,
     image: './products/slot-2-mango.jpg',
     themeBg: '#A93C11',
@@ -77,8 +73,7 @@ export const REFERENCE_PRODUCT_SLOTS: ProductSlot[] = [
     rating: 5.0,
     reviewCount: 198,
     weeklySales: [14, 18, 21, 15, 22, 19, 23],
-    monthlySales: [12, 22, 16, 18, 13, 19, 27, 30, 23],
-    isActive: true
+    monthlySales: [12, 22, 16, 18, 13, 19, 27, 30, 23]
   },
   {
     slotNumber: 3,
@@ -103,7 +98,6 @@ export const REFERENCE_PRODUCT_SLOTS: ProductSlot[] = [
     category: 'Fruit Chews',
     badge: 'Clean Label',
     priceINR: 429,
-    priceUSD: 5.25,
     stock: 48,
     image: './products/slot-3-berry.jpg',
     themeBg: '#4A1942',
@@ -112,8 +106,7 @@ export const REFERENCE_PRODUCT_SLOTS: ProductSlot[] = [
     rating: 4.8,
     reviewCount: 94,
     weeklySales: [11, 14, 13, 18, 16, 21, 19],
-    monthlySales: [10, 13, 15, 19, 17, 22, 20, 24, 21],
-    isActive: true
+    monthlySales: [10, 13, 15, 19, 17, 22, 20, 24, 21]
   },
   {
     slotNumber: 4,
@@ -139,7 +132,6 @@ export const REFERENCE_PRODUCT_SLOTS: ProductSlot[] = [
     category: 'Botanical Crisps',
     badge: 'Limited Batch',
     priceINR: 469,
-    priceUSD: 5.75,
     stock: 39,
     image: './products/slot-4-yuzu.jpg',
     themeBg: '#9A5B13',
@@ -148,8 +140,7 @@ export const REFERENCE_PRODUCT_SLOTS: ProductSlot[] = [
     rating: 4.9,
     reviewCount: 76,
     weeklySales: [9, 12, 15, 14, 19, 17, 22],
-    monthlySales: [8, 11, 14, 16, 15, 20, 18, 25, 26],
-    isActive: true
+    monthlySales: [8, 11, 14, 16, 15, 20, 18, 25, 26]
   },
   {
     slotNumber: 5,
@@ -175,7 +166,6 @@ export const REFERENCE_PRODUCT_SLOTS: ProductSlot[] = [
     category: 'Crunch Bites',
     badge: 'Chef Pick',
     priceINR: 499,
-    priceUSD: 6.0,
     stock: 55,
     image: './products/slot-5-cacao.jpg',
     themeBg: '#281E1A',
@@ -184,8 +174,7 @@ export const REFERENCE_PRODUCT_SLOTS: ProductSlot[] = [
     rating: 4.9,
     reviewCount: 115,
     weeklySales: [16, 15, 19, 21, 20, 26, 28],
-    monthlySales: [15, 17, 19, 21, 24, 22, 27, 29, 31],
-    isActive: true
+    monthlySales: [15, 17, 19, 21, 24, 22, 27, 29, 31]
   }
 ];
 
@@ -202,7 +191,6 @@ export const INITIAL_ORDERS_ACTIVITY: OrderActivity[] = [
         title: 'Matcha Crunch Bites',
         subtitle: '90g',
         unitPriceINR: 449,
-        unitPriceUSD: 5.5,
         quantity: 1,
         image: './products/slot-1-matcha.jpg',
         themeBg: '#153D2A',
@@ -214,7 +202,6 @@ export const INITIAL_ORDERS_ACTIVITY: OrderActivity[] = [
         title: 'Mango Chili Gummies',
         subtitle: '90g',
         unitPriceINR: 399,
-        unitPriceUSD: 5.0,
         quantity: 1,
         image: './products/slot-2-mango.jpg',
         themeBg: '#A93C11',
@@ -222,8 +209,6 @@ export const INITIAL_ORDERS_ACTIVITY: OrderActivity[] = [
       }
     ],
     totalINR: 848,
-    totalUSD: 10.5,
-    currency: 'INR',
     createdAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
     whatsappUrl: '',
     messagePreview: 'Sample reference order'

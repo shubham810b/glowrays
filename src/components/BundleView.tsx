@@ -1,23 +1,20 @@
 import React, { useMemo, useState } from 'react';
 import { Minus, Plus, Gift, MessageCircle, Check } from 'lucide-react';
-import { CurrencyCode, ProductSlot } from '../types';
-import { formatMoney } from '../utils/format';
+import { ProductSlot } from '../types';
+import { formatINR } from '../utils/format';
 
 interface BundleViewProps {
   products: ProductSlot[];
-  currency: CurrencyCode;
   phonePreview: boolean;
   onAddBundleToCart: (params: {
     items: { product: ProductSlot; qty: number }[];
     discountPct: number;
     finalINR: number;
-    finalUSD: number;
   }) => void;
   onBuyBundleNow: (params: {
     items: { product: ProductSlot; qty: number }[];
     discountPct: number;
     finalINR: number;
-    finalUSD: number;
   }) => void;
 }
 
@@ -25,7 +22,6 @@ const DISCOUNT_OPTIONS = [0, 10, 15, 20] as const;
 
 export const BundleView: React.FC<BundleViewProps> = ({
   products,
-  currency,
   phonePreview,
   onAddBundleToCart,
   onBuyBundleNow
@@ -50,14 +46,8 @@ export const BundleView: React.FC<BundleViewProps> = ({
     (sum, entry) => sum + entry.product.priceINR * entry.qty,
     0
   );
-  const rawUSD = selectedItems.reduce(
-    (sum, entry) => sum + entry.product.priceUSD * entry.qty,
-    0
-  );
   const finalINR = Math.round(rawINR * (1 - discountPct / 100));
-  const finalUSD = Number((rawUSD * (1 - discountPct / 100)).toFixed(2));
   const savedINR = Math.max(0, rawINR - finalINR);
-  const savedUSD = Math.max(0, Number((rawUSD - finalUSD).toFixed(2)));
 
   const bundleHeadline =
     selectedItems.length === 0
@@ -76,8 +66,7 @@ export const BundleView: React.FC<BundleViewProps> = ({
     onAddBundleToCart({
       items: selectedItems,
       discountPct,
-      finalINR,
-      finalUSD
+      finalINR
     });
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1200);
@@ -88,8 +77,7 @@ export const BundleView: React.FC<BundleViewProps> = ({
     onBuyBundleNow({
       items: selectedItems,
       discountPct,
-      finalINR,
-      finalUSD
+      finalINR
     });
   };
 
@@ -140,7 +128,7 @@ export const BundleView: React.FC<BundleViewProps> = ({
                 </div>
                 <p className="line-clamp-1 text-xs font-bold text-white">{product.name}</p>
                 <p className="text-[11px] font-semibold text-white/80 tabular-nums">
-                  {formatMoney(product.priceINR, product.priceUSD, currency)}
+                  {formatINR(product.priceINR)}
                 </p>
               </div>
 
@@ -211,7 +199,7 @@ export const BundleView: React.FC<BundleViewProps> = ({
             </p>
             {discountPct > 0 && totalCount > 0 && (
               <p className="mt-1 inline-block rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
-                You save {formatMoney(savedINR, savedUSD, currency)}
+                You save {formatINR(savedINR)}
               </p>
             )}
           </div>
@@ -219,11 +207,11 @@ export const BundleView: React.FC<BundleViewProps> = ({
           <div className="text-right">
             {discountPct > 0 && totalCount > 0 && (
               <p className="text-xs font-semibold text-white/55 line-through tabular-nums">
-                {formatMoney(rawINR, rawUSD, currency)}
+                {formatINR(rawINR)}
               </p>
             )}
             <p className="font-display text-5xl font-extrabold tracking-tight text-white tabular-nums">
-              {formatMoney(finalINR, finalUSD, currency)}
+              {formatINR(finalINR)}
             </p>
           </div>
         </div>

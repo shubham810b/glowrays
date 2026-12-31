@@ -11,15 +11,14 @@ import {
   MessageCircle,
   BellRing
 } from 'lucide-react';
-import { AppTab, CurrencyCode, NotificationScheduleConfig, OrderActivity, ProductSlot } from '../types';
-import { formatMoney, formatRelativeTime } from '../utils/format';
+import { AppTab, NotificationScheduleConfig, OrderActivity, ProductSlot } from '../types';
+import { formatINR, formatRelativeTime } from '../utils/format';
 import { formatTime12 } from '../utils/notifications';
 
 interface HomeViewProps {
   brandName: string;
   clubTag: string;
   products: ProductSlot[];
-  currency: CurrencyCode;
   cartCount: number;
   cartQuantities: Record<string, number>;
   orders: OrderActivity[];
@@ -37,7 +36,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
   brandName,
   clubTag,
   products,
-  currency,
   cartCount,
   cartQuantities,
   orders,
@@ -50,13 +48,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenCart,
   phonePreview
 }) => {
-  const activeProducts = products.filter((p) => p.isActive);
-  const heroPool = activeProducts.length > 0 ? activeProducts : products;
   const [heroIdx, setHeroIdx] = useState(0);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
 
-  const safeIdx = heroIdx % heroPool.length;
-  const heroProduct = heroPool[safeIdx];
+  const safeIdx = heroIdx % products.length;
+  const heroProduct = products[safeIdx];
   const heroInCart = cartQuantities[heroProduct.id] ?? 0;
   const latestOrder = orders[0];
 
@@ -131,7 +127,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {/* Floating White Price Pill + Quick Add */}
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
               <span className="rounded-full bg-white px-5 py-2 text-sm font-extrabold text-[#111312] shadow-md tabular-nums">
-                {formatMoney(heroProduct.priceINR, heroProduct.priceUSD, currency)}
+                {formatINR(heroProduct.priceINR)}
               </span>
 
               <button
@@ -168,14 +164,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <button
               type="button"
               aria-label="Previous featured slot"
-              onClick={() => setHeroIdx((i) => (i - 1 + heroPool.length) % heroPool.length)}
+              onClick={() => setHeroIdx((i) => (i - 1 + products.length) % products.length)}
               className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
 
             <div className="flex items-center gap-1.5">
-              {heroPool.map((p, i) => (
+              {products.map((p, i) => (
                 <button
                   key={p.id}
                   type="button"
@@ -191,7 +187,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <button
               type="button"
               aria-label="Next featured slot"
-              onClick={() => setHeroIdx((i) => (i + 1) % heroPool.length)}
+              onClick={() => setHeroIdx((i) => (i + 1) % products.length)}
               className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
             >
               <ChevronRight className="h-4 w-4" />
@@ -253,7 +249,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
                   <div className="flex shrink-0 items-center gap-2">
                     <span className="text-sm font-bold text-[#111312] tabular-nums">
-                      {formatMoney(product.priceINR, product.priceUSD, currency)}
+                      {formatINR(product.priceINR)}
                     </span>
                     <button
                       type="button"
@@ -394,9 +390,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
 
               <div className="w-full rounded-full bg-[#F4F5F4] py-2 text-center text-sm font-extrabold text-[#111312] tabular-nums">
-                {latestOrder
-                  ? formatMoney(latestOrder.totalINR, latestOrder.totalUSD, currency)
-                  : formatMoney(848, 10.5, currency)}
+                {latestOrder ? formatINR(latestOrder.totalINR) : formatINR(848)}
               </div>
             </button>
 

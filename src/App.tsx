@@ -32,7 +32,6 @@ interface BeforeInstallPromptEvent extends Event {
 }
 
 const STORAGE_KEYS = {
-  products: 'glowrays_slots_v1',
   settings: 'glowrays_settings_v1',
   cart: 'glowrays_cart_v1',
   orders: 'glowrays_orders_v1',
@@ -48,36 +47,8 @@ function readStored<T>(key: string, fallback: T): T {
   }
 }
 
-function normalizeImagePath(img: string): string {
-  return img.startsWith('/products/') ? `.${img}` : img;
-}
-
-function isCloudSyncEnabled(): boolean {
-  return (
-    import.meta.env.VITE_ENABLE_CLOUD_SYNC === 'true' ||
-    window.location.hostname.endsWith('.netlify.app')
-  );
-}
-
 export function App() {
-  const [products, setProducts] = useState<ProductSlot[]>(() => {
-    const stored = readStored(STORAGE_KEYS.products, REFERENCE_PRODUCT_SLOTS);
-    return REFERENCE_PRODUCT_SLOTS.map((refSlot) => {
-      const match = stored.find((s) => s.slotNumber === refSlot.slotNumber);
-      if (!match) return refSlot;
-      return {
-        ...refSlot,
-        ...match,
-        image: normalizeImagePath(match.image || refSlot.image),
-        ingredients: match.ingredients ?? refSlot.ingredients,
-        highlights: match.highlights ?? refSlot.highlights,
-        nutritionPerPack: match.nutritionPerPack ?? refSlot.nutritionPerPack,
-        shelfLife: match.shelfLife ?? refSlot.shelfLife,
-        origin: match.origin ?? refSlot.origin,
-        storageTip: match.storageTip ?? refSlot.storageTip
-      };
-    });
-  });
+  const products = REFERENCE_PRODUCT_SLOTS;
   const [settings, setSettings] = useState<StoreSettings>(() =>
     readStored(STORAGE_KEYS.settings, DEFAULT_STORE_SETTINGS)
   );
@@ -99,10 +70,6 @@ export function App() {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(products));
-  }, [products]);
-
-  useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
   }, [settings]);
 
@@ -118,33 +85,6 @@ export function App() {
     localStorage.setItem(STORAGE_KEYS.notifications, JSON.stringify(notificationConfig));
     scheduleNativeAndroidDailyNotification(notificationConfig);
   }, [notificationConfig]);
-
-  // Pull latest cloud catalog/settings when cloud backend (Netlify) is enabled
-  useEffect(() => {
-    if (!isCloudSyncEnabled()) return;
-
-    fetch('/api/store-data')
-      .then((res) => (res.ok ? res.json() : null))
-      .then(
-        (data: {
-          products?: ProductSlot[];
-          settings?: Partial<StoreSettings>;
-          notificationConfig?: Partial<NotificationScheduleConfig>;
-        } | null) => {
-          if (!data) return;
-          if (Array.isArray(data.products) && data.products.length === 5) {
-            setProducts(data.products);
-          }
-          if (data.settings) {
-            setSettings((prev) => ({ ...prev, ...data.settings }));
-          }
-          if (data.notificationConfig) {
-            setNotificationConfig((prev) => ({ ...prev, ...data.notificationConfig }));
-          }
-        }
-      )
-      .catch(() => {});
-  }, []);
 
   // Handle ?action=bundle|cart|home when user taps a push notification
   useEffect(() => {
@@ -214,7 +154,6 @@ export function App() {
           title: product.name,
           subtitle: product.weight,
           unitPriceINR: product.priceINR,
-          unitPriceUSD: product.priceUSD,
           quantity: qty,
           image: product.image,
           themeBg: product.themeBg,
@@ -228,7 +167,6 @@ export function App() {
     items: { product: ProductSlot; qty: number }[];
     discountPct: number;
     finalINR: number;
-    finalUSD: number;
   }) => {
     const totalItems = params.items.reduce((s, e) => s + e.qty, 0);
     const title = params.items.map((e) => e.product.name.split(' ')[0]).join(' + ') + ' Bundle';
@@ -238,7 +176,6 @@ export function App() {
       title,
       subtitle: `${totalItems} snacks${params.discountPct ? ` • ${params.discountPct}% off` : ''}`,
       unitPriceINR: params.finalINR,
-      unitPriceUSD: params.finalUSD,
       quantity: 1,
       image: params.items[0]?.product.image ?? './products/slot-1-matcha.jpg',
       themeBg: '#153D2A',
@@ -316,7 +253,6 @@ export function App() {
     items: { product: ProductSlot; qty: number }[];
     discountPct: number;
     finalINR: number;
-    finalUSD: number;
   }) => {
     addBundleToCart(params);
     setActiveTab('cart');
@@ -329,7 +265,6 @@ export function App() {
           brandName={settings.brandName}
           clubTag={settings.clubTag}
           products={products}
-          currency={settings.currency}
           cartCount={cartCount}
           cartQuantities={cartQuantities}
           orders={orders}
@@ -349,7 +284,6 @@ export function App() {
       {activeTab === 'products' && (
         <ProductsView
           products={products}
-          currency={settings.currency}
           cartQuantities={cartQuantities}
           selectedProduct={selectedProduct}
           onSelectProduct={setSelectedProduct}
@@ -362,7 +296,6 @@ export function App() {
       {activeTab === 'bundle' && (
         <BundleView
           products={products}
-          currency={settings.currency}
           phonePreview={phonePreview}
           onAddBundleToCart={addBundleToCart}
           onBuyBundleNow={handleBuyBundleNow}
@@ -372,7 +305,6 @@ export function App() {
       {activeTab === 'cart' && (
         <CartView
           items={cart}
-          currency={settings.currency}
           settings={settings}
           orders={orders}
           notificationConfig={notificationConfig}
@@ -453,13 +385,6 @@ export function App() {
       <InstallAppModal
         isOpen={installModalOpen}
         onClose={() => setInstallModalOpen(false)}
-        canPromptInstall={Boolean(installPrompt)}
-        onTriggerInstall={async () => {
-          if (!installPrompt) return;
-          await installPrompt.prompt();
-          await installPrompt.userChoice;
-          setInstallPrompt(null);
-        }}
       />
     </div>
   );

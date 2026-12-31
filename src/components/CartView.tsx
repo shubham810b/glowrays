@@ -21,20 +21,18 @@ import {
 import {
   AppTab,
   CartItem,
-  CurrencyCode,
   CustomerCheckoutInfo,
   NotificationScheduleConfig,
   NotificationTargetAction,
   OrderActivity,
   StoreSettings
 } from '../types';
-import { formatMoney, formatRelativeTime } from '../utils/format';
+import { formatINR, formatRelativeTime } from '../utils/format';
 import { formatTime12, getNextScheduledLabel } from '../utils/notifications';
 import { buildWhatsAppOrderMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 
 interface CartViewProps {
   items: CartItem[];
-  currency: CurrencyCode;
   settings: StoreSettings;
   orders: OrderActivity[];
   notificationConfig: NotificationScheduleConfig;
@@ -52,7 +50,6 @@ interface CartViewProps {
 
 export const CartView: React.FC<CartViewProps> = ({
   items,
-  currency,
   settings,
   orders,
   notificationConfig,
@@ -100,20 +97,15 @@ export const CartView: React.FC<CartViewProps> = ({
     () => items.reduce((sum, i) => sum + i.unitPriceINR * i.quantity, 0),
     [items]
   );
-  const totalUSD = useMemo(
-    () => items.reduce((sum, i) => sum + i.unitPriceUSD * i.quantity, 0),
-    [items]
-  );
 
   const draftPreview = useMemo(() => {
     return buildWhatsAppOrderMessage({
       orderId: '#GLW-PREVIEW',
       brandName: settings.brandName,
       items,
-      currency,
       customer
     }).message;
-  }, [settings.brandName, items, currency, customer]);
+  }, [settings.brandName, items, customer]);
 
   const handleBuyNow = (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,11 +118,10 @@ export const CartView: React.FC<CartViewProps> = ({
 
     setValidationError('');
     const orderId = `#GLW-${Math.floor(1000 + Math.random() * 9000)}`;
-    const { message, totalINR: sumINR, totalUSD: sumUSD } = buildWhatsAppOrderMessage({
+    const { message, totalINR: sumINR } = buildWhatsAppOrderMessage({
       orderId,
       brandName: settings.brandName,
       items,
-      currency,
       customer
     });
     const whatsappUrl = buildWhatsAppUrl(settings.adminWhatsApp, message);
@@ -143,8 +134,6 @@ export const CartView: React.FC<CartViewProps> = ({
       notes: customer.notes.trim(),
       items: [...items],
       totalINR: sumINR,
-      totalUSD: sumUSD,
-      currency,
       createdAt: new Date().toISOString(),
       whatsappUrl,
       messagePreview: message
@@ -384,11 +373,7 @@ export const CartView: React.FC<CartViewProps> = ({
                         {item.subtitle}
                       </p>
                       <p className="mt-1 text-xs font-extrabold text-[#153D2A] tabular-nums">
-                        {formatMoney(
-                          item.unitPriceINR * item.quantity,
-                          item.unitPriceUSD * item.quantity,
-                          currency
-                        )}
+                        {formatINR(item.unitPriceINR * item.quantity)}
                       </p>
                     </div>
 
@@ -433,7 +418,7 @@ export const CartView: React.FC<CartViewProps> = ({
                     Delivery Details for WhatsApp Order
                   </h3>
                   <span className="font-display text-2xl font-extrabold text-[#111312] tabular-nums">
-                    {formatMoney(totalINR, totalUSD, currency)}
+                    {formatINR(totalINR)}
                   </span>
                 </div>
 
@@ -531,7 +516,7 @@ export const CartView: React.FC<CartViewProps> = ({
                       {order.id} • {order.customerName}
                     </span>
                     <span className="tabular-nums text-[#153D2A]">
-                      {formatMoney(order.totalINR, order.totalUSD, order.currency)}
+                      {formatINR(order.totalINR)}
                     </span>
                   </div>
                   <p className="mt-0.5 text-[11px] text-[#6E7370]">

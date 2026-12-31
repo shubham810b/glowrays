@@ -1,37 +1,23 @@
 # Glowrays — Storefront Website, Mobile PWA & Android App
 
-A snack & lifestyle storefront and product management app inspired by modern D2C mobile commerce UI, featuring **5 configurable product slots**, a **Custom Bundle Builder** (`None`, `10%`, `15%`, `20%` discounts), **Cart -> Buy Now to Admin WhatsApp** checkout, **Daily 10:00 AM Buy Push Notifications**, **Automatic App Updates (PWA + Live Android URL + Cloud Sync)**, and a **Capacitor Android** wrapper.
+A snack & lifestyle storefront and product management app inspired by modern D2C mobile commerce UI, featuring **5 reference product slots**, a **Product Detail** view (ingredients, nutrition, highlights & demand chart), a **Custom Bundle Builder** (`None`, `10%`, `15%`, `20%` discounts), **Cart -> Buy Now to Admin WhatsApp** checkout, **Daily 10:00 AM Buy Push Notifications**, an **Installable PWA**, and a **Capacitor Android** wrapper.
 
-## 1. Run the Website & PWA Locally
+## 1. Run Locally
 ```bash
 cd glowrays
 npm install
 npm run dev
 ```
 
-## 2. Configure Admin WhatsApp & 5 Product Slots
-- **Live in Browser:** Open the **Admin Slots** tab inside the app to update:
-  - Your **Admin WhatsApp Number** (with country code, e.g. `919876543210`)
-  - Currency (`₹ INR` or `$ USD`)
-  - Any of **Slot 01 – Slot 05** (name, weight, price, stock, description, color theme, and product photo upload)
-  - **Daily 10:00 AM Auto Push** (time, title, buy message, tap target, and **Test Push Now**)
-- **In Code:**
-  - Store, WhatsApp & 10 AM notification defaults: `src/config/store.ts`
-  - Reference 5 product slots: `src/data/products.ts`
+## 2. Configure WhatsApp & 5 Products
+- **WhatsApp Number:** Open the **Cart** tab -> **WhatsApp Settings** to update the receiving WhatsApp number (with country code, e.g. `919876543210`), or update `DEFAULT_STORE_SETTINGS` in `src/config/store.ts`.
+- **5 Products & Info:** Update `REFERENCE_PRODUCT_SLOTS` in `src/data/products.ts` when your real catalog is ready.
 
-## 3. Automatic Updates on Code Push (Website + PWA + Android App)
-1. **PWA Auto-Reload (`public/sw.js` + `src/main.tsx`):** Installed web apps check for new builds automatically (`updateViaCache: 'none'`) and reload cleanly when you deploy new code.
-2. **Android App Live Auto-Update (`capacitor.config.ts`):**
-   - Deploy `glowrays` to an HTTPS URL (e.g., Netlify Git auto-deploy).
-   - Run once with your live URL so the Android APK loads your live hosted app:
-     ```powershell
-     $env:GLOWRAYS_APP_URL="https://your-glowrays-site.netlify.app"
-     npm run cap:sync
-     ```
-   - After building that APK once, every code push automatically updates Website, PWA, and the Android app!
-3. **Cloud Slot Sync (`netlify/functions/store-data.mts`):** On deployed Netlify sites, **Sync 5 Slots to Live App Cloud** inside **Admin Slots** syncs product edits & WhatsApp settings across all users' browsers and apps via Netlify Blobs.
+## 3. Automatic Updates & Mobile App
+- **GitHub Pages + PWA Auto-Reload:** Pushing to `main` deploys via `.github/workflows/deploy-pages.yml` and updates installed PWAs automatically (`public/sw.js` + `src/main.tsx`).
+- **Android APK (`glowrays/android`):** Run `npm run cap:sync` (or pass `GLOWRAYS_APP_URL` to load directly from your live hosted URL) and build in Android Studio.
 
 ## 4. Daily 10:00 AM Automatic Buy Notifications
 - **Active Browser / Open PWA:** Built-in daily timer triggers the Service Worker notification automatically at the configured time (`10:00` AM default).
-- **Android APK (`glowrays/android`):** Uses `@capacitor/local-notifications` to schedule a native OS-level daily repeating alarm at `10:00 AM` local time even when closed.
-- **Deployed Website Background Web Push (Netlify):** `netlify/functions/daily-10am-push.mts` runs at `30 4 * * *` UTC (**10:00 AM IST**) using `web-push`. Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VITE_VAPID_PUBLIC_KEY`, and `VAPID_CONTACT_EMAIL` on Netlify.
+- **Android APK:** Uses `@capacitor/local-notifications` for native daily `10:00 AM` alarms.
+- **Deployed Netlify Web Push (Optional):** `netlify/functions/daily-10am-push.mts` runs at `30 4 * * *` UTC (**10:00 AM IST**) when `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VITE_VAPID_PUBLIC_KEY` are configured.

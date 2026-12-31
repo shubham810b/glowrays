@@ -1,10 +1,5 @@
-import { CurrencyCode } from '../types';
-
-export function formatMoney(amountINR: number, amountUSD: number, currency: CurrencyCode): string {
-  if (currency === 'INR') {
-    return `₹${Math.round(amountINR).toLocaleString('en-IN')}`;
-  }
-  return `$${amountUSD.toFixed(2)}`;
+export function formatINR(amount: number): string {
+  return `₹${Math.round(amount).toLocaleString('en-IN')}`;
 }
 
 export function formatRelativeTime(isoDate: string): string {

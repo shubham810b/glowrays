@@ -1,19 +1,12 @@
 import React from 'react';
-import { X, Smartphone, Download, Share2, Terminal } from 'lucide-react';
+import { X, Smartphone, Share2, Terminal } from 'lucide-react';
 
 interface InstallAppModalProps {
   isOpen: boolean;
   onClose: () => void;
-  canPromptInstall: boolean;
-  onTriggerInstall: () => Promise<void>;
 }
 
-export const InstallAppModal: React.FC<InstallAppModalProps> = ({
-  isOpen,
-  onClose,
-  canPromptInstall,
-  onTriggerInstall
-}) => {
+export const InstallAppModal: React.FC<InstallAppModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
@@ -47,20 +40,6 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
         </div>
 
         <div className="mt-5 space-y-3">
-          {canPromptInstall && (
-            <button
-              type="button"
-              onClick={async () => {
-                await onTriggerInstall();
-                onClose();
-              }}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#153D2A] py-3.5 text-xs font-extrabold text-white shadow-md transition hover:bg-[#0D2B1D]"
-            >
-              <Download className="h-4 w-4" />
-              <span>Install Glowrays App Now</span>
-            </button>
-          )}
-
           <div className="rounded-2xl bg-[#F4F5F4] p-4 text-xs text-[#111312]">
             <p className="flex items-center gap-1.5 font-extrabold">
               <Share2 className="h-3.5 w-3.5 text-[#153D2A]" />
@@ -84,7 +63,7 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({
               <span>Android Studio APK Wrapper Ready</span>
             </p>
             <p className="mt-1 text-[11px] text-[#555A57]">
-              This project also includes Capacitor config (`capacitor.config.ts`) so you can wrap and export a native Android APK anytime in Android Studio.
+              This project also includes Capacitor config (<code>capacitor.config.ts</code>) so you can export a native Android APK anytime in Android Studio.
             </p>
           </div>
         </div>

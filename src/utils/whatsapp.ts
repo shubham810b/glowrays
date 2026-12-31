@@ -1,5 +1,5 @@
-import { CartItem, CurrencyCode, CustomerCheckoutInfo } from '../types';
-import { formatMoney } from './format';
+import { CartItem, CustomerCheckoutInfo } from '../types';
+import { formatINR } from './format';
 
 export function sanitizePhoneDigits(phone: string): string {
   return phone.replace(/\D/g, '');
@@ -9,13 +9,11 @@ export function buildWhatsAppOrderMessage(params: {
   orderId: string;
   brandName: string;
   items: CartItem[];
-  currency: CurrencyCode;
   customer: CustomerCheckoutInfo;
-}): { message: string; totalINR: number; totalUSD: number } {
-  const { orderId, brandName, items, currency, customer } = params;
+}): { message: string; totalINR: number } {
+  const { orderId, brandName, items, customer } = params;
 
   const totalINR = items.reduce((sum, item) => sum + item.unitPriceINR * item.quantity, 0);
-  const totalUSD = items.reduce((sum, item) => sum + item.unitPriceUSD * item.quantity, 0);
 
   const lines: string[] = [
     `*NEW ORDER — ${brandName.toUpperCase()}*`,
@@ -26,12 +24,8 @@ export function buildWhatsAppOrderMessage(params: {
   ];
 
   items.forEach((item, index) => {
-    const unit = formatMoney(item.unitPriceINR, item.unitPriceUSD, currency);
-    const lineTotal = formatMoney(
-      item.unitPriceINR * item.quantity,
-      item.unitPriceUSD * item.quantity,
-      currency
-    );
+    const unit = formatINR(item.unitPriceINR);
+    const lineTotal = formatINR(item.unitPriceINR * item.quantity);
     const slotPrefix = item.slotNumber ? `[Slot ${item.slotNumber}] ` : '';
     lines.push(`${index + 1}. ${slotPrefix}${item.title} (${item.subtitle})`);
     lines.push(`   Qty: ${item.quantity} x ${unit} = ${lineTotal}`);
@@ -44,7 +38,7 @@ export function buildWhatsAppOrderMessage(params: {
   });
 
   lines.push('');
-  lines.push(`*Total Payable: ${formatMoney(totalINR, totalUSD, currency)}*`);
+  lines.push(`*Total Payable: ${formatINR(totalINR)}*`);
   lines.push('');
   lines.push('*Customer Details:*');
   lines.push(`Name: ${customer.name.trim() || 'Guest Customer'}`);
@@ -58,8 +52,7 @@ export function buildWhatsAppOrderMessage(params: {
 
   return {
     message: lines.join('\n'),
-    totalINR,
-    totalUSD
+    totalINR
   };
 }
 

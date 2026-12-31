@@ -13,12 +13,11 @@ import {
   MapPin,
   Flame
 } from 'lucide-react';
-import { CurrencyCode, ProductSlot } from '../types';
-import { formatMoney } from '../utils/format';
+import { ProductSlot } from '../types';
+import { formatINR } from '../utils/format';
 
 interface ProductsViewProps {
   products: ProductSlot[];
-  currency: CurrencyCode;
   cartQuantities: Record<string, number>;
   selectedProduct: ProductSlot | null;
   onSelectProduct: (product: ProductSlot | null) => void;
@@ -32,7 +31,6 @@ const MONTH_LABELS = ['1 Dec', '2 Dec', '3 Dec', '4 Dec', '5 Dec', '6 Dec', '7 D
 
 export const ProductsView: React.FC<ProductsViewProps> = ({
   products,
-  currency,
   cartQuantities,
   selectedProduct,
   onSelectProduct,
@@ -118,7 +116,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                       isActive ? 'text-white/75' : 'text-[#6E7370]'
                     }`}
                   >
-                    {formatMoney(slot.priceINR, slot.priceUSD, currency)}
+                    {formatINR(slot.priceINR)}
                     {slotInCart > 0 ? ` • ${slotInCart} in cart` : ''}
                   </p>
                 </div>
@@ -180,7 +178,7 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
               <div className="flex items-center justify-between rounded-full bg-white px-4 py-2.5 text-[#111312] shadow-md">
                 <span className="text-[11px] font-medium text-[#6E7370]">Price</span>
                 <span className="text-base font-extrabold tabular-nums">
-                  {formatMoney(activeProduct.priceINR, activeProduct.priceUSD, currency)}
+                  {formatINR(activeProduct.priceINR)}
                 </span>
               </div>
               <div className="flex items-center justify-between rounded-full bg-white px-4 py-2.5 text-[#111312] shadow-md">
