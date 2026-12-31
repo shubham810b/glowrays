@@ -20,9 +20,9 @@ interface NavbarProps {
 
 const NAV_ITEMS: { id: AppTab; label: string }[] = [
   { id: 'home', label: 'Home' },
-  { id: 'products', label: '5 Products' },
+  { id: 'products', label: 'Product Detail' },
   { id: 'bundle', label: 'Create Bundle' },
-  { id: 'admin', label: 'Admin Slots' }
+  { id: 'cart', label: 'Cart' }
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({

@@ -2,13 +2,16 @@ import React, { useState } from 'react';
 import {
   Plus,
   Check,
-  ArrowUpRight,
-  X,
-  ArrowLeft,
-  Pencil,
   Minus,
   MessageCircle,
-  ShoppingBag
+  ShoppingBag,
+  Star,
+  Sparkles,
+  Leaf,
+  Clock,
+  ShieldCheck,
+  MapPin,
+  Flame
 } from 'lucide-react';
 import { CurrencyCode, ProductSlot } from '../types';
 import { formatMoney } from '../utils/format';
@@ -21,7 +24,6 @@ interface ProductsViewProps {
   onSelectProduct: (product: ProductSlot | null) => void;
   onAddToCart: (product: ProductSlot, qty?: number) => void;
   onBuyNowSingle: (product: ProductSlot, qty?: number) => void;
-  onEditInAdmin: (slotNumber: number) => void;
   phonePreview: boolean;
 }
 
@@ -36,19 +38,19 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   onSelectProduct,
   onAddToCart,
   onBuyNowSingle,
-  onEditInAdmin,
   phonePreview
 }) => {
   const [addedId, setAddedId] = useState<string | null>(null);
-  const [cardQuantities, setCardQuantities] = useState<Record<string, number>>({});
-  const [detailQty, setDetailQty] = useState(1);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [chartRange, setChartRange] = useState<'week' | 'month'>('month');
   const [activeBarIdx, setActiveBarIdx] = useState<number>(6);
 
-  const getCardQty = (id: string) => cardQuantities[id] ?? 1;
+  const activeProduct = selectedProduct ?? products[0];
+  const activeQty = quantities[activeProduct.id] ?? 1;
+  const activeInCart = cartQuantities[activeProduct.id] ?? 0;
 
-  const adjustCardQty = (id: string, delta: number) => {
-    setCardQuantities((prev) => ({
+  const adjustQty = (id: string, delta: number) => {
+    setQuantities((prev) => ({
       ...prev,
       [id]: Math.max(1, (prev[id] ?? 1) + delta)
     }));
@@ -60,300 +62,178 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
     window.setTimeout(() => setAddedId((c) => (c === product.id ? null : c)), 1100);
   };
 
+  const chartValues =
+    chartRange === 'week' ? activeProduct.weeklySales : activeProduct.monthlySales;
+  const chartLabels = chartRange === 'week' ? WEEK_LABELS : MONTH_LABELS;
+  const maxChartVal = Math.max(...chartValues, 30);
+
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <span className="text-[11px] font-bold uppercase tracking-widest text-[#6E7370]">
-            Glowrays Catalog
-          </span>
-          <h2 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#111312]">
-            5 Product Slots
-          </h2>
+    <div className="space-y-6">
+      {/* Header + 5-Slot Selector Pills */}
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-widest text-[#6E7370]">
+              Glowrays Catalog &amp; Specs
+            </span>
+            <h2 className="font-display text-3xl font-extrabold uppercase tracking-tight text-[#111312]">
+              Product Detail
+            </h2>
+          </div>
+          <p className="text-xs font-medium text-[#6E7370]">
+            Select any of the 5 products to view ingredients, nutrition &amp; order details.
+          </p>
         </div>
-        <p className="text-xs font-medium text-[#6E7370]">
-          Tap any product to view its full-theme card, sales analytics & instant buy.
-        </p>
-      </div>
 
-      {/* 5-Slot Product Grid */}
-      <div
-        className={`grid gap-4 ${
-          phonePreview ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
-        }`}
-      >
-        {products.map((product) => {
-          const isAdded = addedId === product.id;
-          const cardQty = getCardQty(product.id);
-          const inCartQty = cartQuantities[product.id] ?? 0;
-          return (
-            <article
-              key={product.id}
-              className="group flex flex-col justify-between overflow-hidden rounded-[28px] bg-white p-3.5 shadow-soft transition hover:shadow-card"
-            >
-              {/* Colored Visual Stage */}
-              <div
+        {/* 5 Product Switcher Strip */}
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {products.map((slot) => {
+            const isActive = slot.id === activeProduct.id;
+            const slotInCart = cartQuantities[slot.id] ?? 0;
+            return (
+              <button
+                key={slot.id}
+                type="button"
                 onClick={() => {
-                  setDetailQty(cardQty);
+                  onSelectProduct(slot);
                   setActiveBarIdx(chartRange === 'month' ? 6 : 4);
-                  onSelectProduct(product);
                 }}
-                className="relative cursor-pointer overflow-hidden rounded-[22px] p-4 text-white"
-                style={{
-                  background: `linear-gradient(155deg, ${product.themeBg} 0%, ${product.themeBgDeep} 100%)`
-                }}
+                className={`flex shrink-0 items-center gap-2.5 rounded-full border p-1.5 pr-3.5 text-left transition ${
+                  isActive
+                    ? 'border-[#111312] bg-[#111312] text-white shadow-sm'
+                    : 'border-black/10 bg-white text-[#111312] hover:bg-[#F8F9F8]'
+                }`}
               >
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider backdrop-blur-sm">
-                    Slot 0{product.slotNumber}
-                  </span>
-                  <span className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[#111312]">
-                    {product.badge}
-                  </span>
-                </div>
-
-                <div className="my-3 flex justify-center">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="h-44 w-44 rounded-2xl object-cover shadow-xl transition duration-300 group-hover:scale-105"
-                  />
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-white px-3.5 py-1 text-xs font-extrabold text-[#111312] tabular-nums">
-                    {formatMoney(product.priceINR, product.priceUSD, currency)}
-                  </span>
-                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-sm transition group-hover:bg-white group-hover:text-[#111312]">
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </div>
-              </div>
-
-              {/* Card Body */}
-              <div className="mt-3.5 flex flex-1 flex-col justify-between px-1">
+                <img
+                  src={slot.image}
+                  alt={slot.name}
+                  className="h-8 w-8 rounded-full object-cover"
+                />
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="font-display text-2xl font-extrabold uppercase leading-tight text-[#111312]">
-                      {product.name}
-                    </h3>
-                    <span className="shrink-0 text-xs font-semibold text-[#6E7370]">
-                      {product.weight}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between gap-2">
-                    <p className="line-clamp-2 text-xs text-[#6E7370]">{product.tagline}</p>
-                    {inCartQty > 0 && (
-                      <span className="shrink-0 rounded-full bg-[#153D2A]/10 px-2 py-0.5 text-[10px] font-bold text-[#153D2A] tabular-nums">
-                        In Cart: {inCartQty}
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="mt-4 space-y-2">
-                  {/* Minus (-) on left, Add to Cart in center, Plus (+) on right */}
-                  <div className="flex items-center gap-1.5 rounded-full bg-[#111312] p-1 text-white shadow-soft">
-                    <button
-                      type="button"
-                      aria-label={`Decrease quantity for ${product.name}`}
-                      onClick={() => adjustCardQty(product.id, -1)}
-                      disabled={cardQty <= 1}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <Minus className="h-3.5 w-3.5" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleAdd(product, cardQty)}
-                      className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-xs font-bold transition active:scale-95 ${
-                        isAdded ? 'bg-emerald-600 text-white' : 'text-white hover:bg-white/10'
-                      }`}
-                    >
-                      {isAdded ? (
-                        <Check className="h-3.5 w-3.5 shrink-0" />
-                      ) : (
-                        <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
-                      )}
-                      <span className="whitespace-nowrap">
-                        {isAdded ? `Added ${cardQty}!` : `Add (${cardQty})`}
-                      </span>
-                      <span
-                        className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                          inCartQty > 0
-                            ? 'bg-emerald-500/25 text-emerald-200'
-                            : 'bg-white/10 text-white/70'
-                        }`}
-                      >
-                        {inCartQty} in cart
-                      </span>
-                    </button>
-
-                    <button
-                      type="button"
-                      aria-label={`Increase quantity for ${product.name}`}
-                      onClick={() => adjustCardQty(product.id, 1)}
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-[#111312] transition hover:bg-white/90"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => onBuyNowSingle(product, cardQty)}
-                    className="w-full rounded-full border border-black/10 bg-[#F4F5F4] py-2.5 text-xs font-bold text-[#111312] transition hover:bg-[#153D2A] hover:text-white"
+                  <p className="whitespace-nowrap text-xs font-bold leading-tight">
+                    Slot 0{slot.slotNumber} • {slot.name.split(' ').slice(0, 2).join(' ')}
+                  </p>
+                  <p
+                    className={`text-[10px] font-semibold tabular-nums ${
+                      isActive ? 'text-white/75' : 'text-[#6E7370]'
+                    }`}
                   >
-                    Buy Now ({cardQty}) • WhatsApp
-                  </button>
+                    {formatMoney(slot.priceINR, slot.priceUSD, currency)}
+                    {slotInCart > 0 ? ` • ${slotInCart} in cart` : ''}
+                  </p>
                 </div>
-              </div>
-            </article>
-          );
-        })}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Screen 2 Full-Color Product Detail Modal (faithful to Mango Chili Gummies screen in reel) */}
-      {selectedProduct && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-sm sm:p-6"
-          onClick={() => onSelectProduct(null)}
-        >
+      {/* Main Product Detail Showcase (Screen 2 Theme Card + Full Product Information) */}
+      <div className={phonePreview ? 'space-y-5' : 'grid grid-cols-1 gap-6 lg:grid-cols-12'}>
+        {/* Left: Full-Color Theme Hero & Order Controls */}
+        <section className={phonePreview ? '' : 'lg:col-span-5'}>
           <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92vh] w-full max-w-md overflow-y-auto rounded-[34px] p-5 text-white shadow-2xl"
+            className="relative overflow-hidden rounded-[34px] p-5 text-white shadow-card sm:p-6"
             style={{
-              background: `linear-gradient(170deg, ${selectedProduct.themeBg} 0%, ${selectedProduct.themeBgDeep} 100%)`
+              background: `linear-gradient(170deg, ${activeProduct.themeBg} 0%, ${activeProduct.themeBgDeep} 100%)`
             }}
           >
-            {/* Top Bar */}
-            <div className="relative z-10 flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => onSelectProduct(null)}
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition hover:bg-white/25"
-              >
-                <ArrowLeft className="h-4 w-4" />
-              </button>
-
+            {/* Top Badges */}
+            <div className="relative z-10 flex items-center justify-between gap-2">
               <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider backdrop-blur-sm">
-                Slot 0{selectedProduct.slotNumber} • {selectedProduct.category}
+                Slot 0{activeProduct.slotNumber} • {activeProduct.category}
               </span>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  title="Edit this slot in Admin"
-                  onClick={() => {
-                    const slotNum = selectedProduct.slotNumber;
-                    onSelectProduct(null);
-                    onEditInAdmin(slotNum);
-                  }}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition hover:bg-white/25"
-                >
-                  <Pencil className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onSelectProduct(null)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-sm transition hover:bg-white/25"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-extrabold text-[#111312]">
+                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                <span>
+                  {activeProduct.rating.toFixed(1)} ({activeProduct.reviewCount})
+                </span>
+              </span>
             </div>
 
             {/* Giant Background Watermark */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-16 select-none text-center font-display text-[70px] font-extrabold uppercase leading-[0.84] text-white/12"
+              className="pointer-events-none absolute inset-x-0 top-16 select-none text-center font-display text-[68px] font-extrabold uppercase leading-[0.84] text-white/12"
             >
-              {selectedProduct.watermarkText}
+              {activeProduct.watermarkText}
             </div>
 
-            {/* Product Hero */}
-            <div className="relative z-10 mt-3 flex flex-col items-center text-center">
+            {/* Product Visual & Title */}
+            <div className="relative z-10 mt-4 flex flex-col items-center text-center">
               <img
-                src={selectedProduct.image}
-                alt={selectedProduct.name}
-                className="h-48 w-48 rounded-[26px] border border-white/15 object-cover shadow-2xl"
+                src={activeProduct.image}
+                alt={activeProduct.name}
+                className="h-52 w-52 rounded-[26px] border border-white/15 object-cover shadow-2xl sm:h-56 sm:w-56"
               />
-              <h3 className="mt-4 font-display text-3xl font-extrabold uppercase leading-none">
-                {selectedProduct.name}, {selectedProduct.weight}
+              <span className="mt-3 rounded-full bg-white/15 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest text-white/90">
+                {activeProduct.badge}
+              </span>
+              <h3 className="mt-2 font-display text-3xl font-extrabold uppercase leading-none sm:text-4xl">
+                {activeProduct.name}, {activeProduct.weight}
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-white/80">
-                {selectedProduct.description}
-              </p>
+              <p className="mt-1.5 text-xs text-white/80">{activeProduct.tagline}</p>
             </div>
 
-            {/* Dual White Pills: Price & Stock (direct Screen 2 match!) */}
-            <div className="relative z-10 mt-4 grid grid-cols-2 gap-2.5">
+            {/* Price & Stock Dual White Pills */}
+            <div className="relative z-10 mt-5 grid grid-cols-2 gap-2.5">
               <div className="flex items-center justify-between rounded-full bg-white px-4 py-2.5 text-[#111312] shadow-md">
-                <span className="text-[11px] font-medium text-[#6E7370]">
-                  Price, {currency}
-                </span>
+                <span className="text-[11px] font-medium text-[#6E7370]">Price</span>
                 <span className="text-base font-extrabold tabular-nums">
-                  {formatMoney(selectedProduct.priceINR, selectedProduct.priceUSD, currency)}
+                  {formatMoney(activeProduct.priceINR, activeProduct.priceUSD, currency)}
                 </span>
               </div>
-
               <div className="flex items-center justify-between rounded-full bg-white px-4 py-2.5 text-[#111312] shadow-md">
-                <span className="text-[11px] font-medium text-[#6E7370]">Stock, packs</span>
+                <span className="text-[11px] font-medium text-[#6E7370]">In Stock</span>
                 <span className="text-base font-extrabold tabular-nums">
-                  {selectedProduct.stock}
+                  {activeProduct.stock} packs
                 </span>
               </div>
             </div>
 
-            {/* Order Action Controls: Minus on left, Add to Cart in center, Plus on right */}
-            <div className="relative z-10 mt-3.5 space-y-2">
+            {/* - | Add (qty) [N in cart] | + & Buy Now */}
+            <div className="relative z-10 mt-4 space-y-2.5">
               <div className="flex items-center gap-1.5 rounded-full bg-[#111312] p-1 shadow-md">
                 <button
                   type="button"
-                  aria-label="Decrease quantity"
-                  onClick={() => setDetailQty((q) => Math.max(1, q - 1))}
-                  disabled={detailQty <= 1}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 disabled:opacity-40"
+                  aria-label={`Decrease quantity for ${activeProduct.name}`}
+                  onClick={() => adjustQty(activeProduct.id, -1)}
+                  disabled={activeQty <= 1}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Minus className="h-3.5 w-3.5" />
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => {
-                    handleAdd(selectedProduct, detailQty);
-                  }}
+                  onClick={() => handleAdd(activeProduct, activeQty)}
                   className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-xs font-bold text-white transition ${
-                    addedId === selectedProduct.id ? 'bg-emerald-600' : 'hover:bg-white/10'
+                    addedId === activeProduct.id ? 'bg-emerald-600' : 'hover:bg-white/10'
                   }`}
                 >
-                  {addedId === selectedProduct.id ? (
+                  {addedId === activeProduct.id ? (
                     <Check className="h-3.5 w-3.5 shrink-0" />
                   ) : (
                     <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
                   )}
                   <span className="whitespace-nowrap">
-                    {addedId === selectedProduct.id
-                      ? `Added ${detailQty}!`
-                      : `Add (${detailQty})`}
+                    {addedId === activeProduct.id ? `Added ${activeQty}!` : `Add (${activeQty})`}
                   </span>
                   <span
                     className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                      (cartQuantities[selectedProduct.id] ?? 0) > 0
+                      activeInCart > 0
                         ? 'bg-emerald-500/25 text-emerald-200'
                         : 'bg-white/10 text-white/70'
                     }`}
                   >
-                    {cartQuantities[selectedProduct.id] ?? 0} in cart
+                    {activeInCart} in cart
                   </span>
                 </button>
 
                 <button
                   type="button"
-                  aria-label="Increase quantity"
-                  onClick={() => setDetailQty((q) => q + 1)}
+                  aria-label={`Increase quantity for ${activeProduct.name}`}
+                  onClick={() => adjustQty(activeProduct.id, 1)}
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#111312] transition hover:bg-white/90"
                 >
                   <Plus className="h-3.5 w-3.5" />
@@ -362,101 +242,213 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
 
               <button
                 type="button"
-                onClick={() => onBuyNowSingle(selectedProduct, detailQty)}
+                onClick={() => onBuyNowSingle(activeProduct, activeQty)}
                 className="flex w-full items-center justify-center gap-1.5 rounded-full bg-white py-3 text-xs font-extrabold text-[#111312] shadow-md transition hover:bg-white/90"
               >
                 <MessageCircle className="h-3.5 w-3.5 text-[#153D2A]" />
-                <span>Buy Now ({detailQty}) • WhatsApp</span>
+                <span>Buy Now ({activeQty}) • WhatsApp</span>
               </button>
             </div>
+          </div>
+        </section>
 
-            {/* PERFORMANCE Interactive Bar Chart (faithful to Screen 2 in the reel) */}
-            <div className="relative z-10 mt-4 rounded-[26px] border border-white/15 bg-black/20 p-4 backdrop-blur-md">
-              <div className="flex items-center justify-between">
-                <span className="font-display text-sm font-extrabold uppercase tracking-wider text-white/90">
-                  Performance
-                </span>
+        {/* Right: Detailed Product Information + Nutrition + Ingredients + Performance */}
+        <section className={`space-y-4 ${phonePreview ? '' : 'lg:col-span-7'}`}>
+          {/* About & Highlights */}
+          <div className="rounded-[28px] bg-white p-5 shadow-soft sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-display text-2xl font-extrabold uppercase text-[#111312]">
+                Product Information
+              </h3>
+              <span className="rounded-full bg-[#F4F5F4] px-3 py-1 text-[11px] font-bold text-[#153D2A]">
+                Net Weight: {activeProduct.weight}
+              </span>
+            </div>
 
-                <div className="inline-flex rounded-full bg-white/15 p-0.5 text-[11px] font-bold">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setChartRange('week');
-                      setActiveBarIdx(4);
-                    }}
-                    className={`rounded-full px-3 py-1 transition ${
-                      chartRange === 'week' ? 'bg-white text-[#111312]' : 'text-white/80'
-                    }`}
+            <p className="mt-2.5 text-sm leading-relaxed text-[#454947]">
+              {activeProduct.description}
+            </p>
+
+            {/* Key Highlights */}
+            <div className="mt-4">
+              <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#6E7370]">
+                <Sparkles className="h-3.5 w-3.5 text-[#153D2A]" />
+                <span>Key Highlights</span>
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {activeProduct.highlights.map((item) => (
+                  <span
+                    key={item}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#153D2A]/15 bg-[#153D2A]/5 px-3 py-1 text-xs font-bold text-[#153D2A]"
                   >
-                    Week
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setChartRange('month');
-                      setActiveBarIdx(6);
-                    }}
-                    className={`rounded-full px-3 py-1 transition ${
-                      chartRange === 'month' ? 'bg-white text-[#111312]' : 'text-white/80'
-                    }`}
-                  >
-                    Month
-                  </button>
-                </div>
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <span>{item}</span>
+                  </span>
+                ))}
               </div>
+            </div>
 
-              {(() => {
-                const values =
-                  chartRange === 'week'
-                    ? selectedProduct.weeklySales
-                    : selectedProduct.monthlySales;
-                const labels = chartRange === 'week' ? WEEK_LABELS : MONTH_LABELS;
-                const maxVal = Math.max(...values, 30);
-
-                return (
-                  <div className="mt-5">
-                    <div className="flex h-36 items-end justify-between gap-2 px-1">
-                      {values.map((val, idx) => {
-                        const isSelected = idx === activeBarIdx % values.length;
-                        const heightPct = Math.max(18, Math.round((val / maxVal) * 100));
-                        return (
-                          <button
-                            key={labels[idx] || idx}
-                            type="button"
-                            onClick={() => setActiveBarIdx(idx)}
-                            className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5"
-                          >
-                            <span
-                              className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums transition ${
-                                isSelected
-                                  ? 'bg-white text-[#111312] opacity-100 shadow-sm'
-                                  : 'text-white/70 opacity-0 group-hover:opacity-100'
-                              }`}
-                            >
-                              {val}
-                            </span>
-                            <div
-                              style={{ height: `${heightPct}%` }}
-                              className={`w-full max-w-[22px] rounded-t-xl rounded-b-md transition-all duration-300 ${
-                                isSelected
-                                  ? 'bg-white shadow-lg'
-                                  : 'bg-white/25 group-hover:bg-white/45'
-                              }`}
-                            />
-                            <span className="text-[9px] font-medium text-white/70">
-                              {labels[idx]}
-                            </span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              })()}
+            {/* Meta Specs: Origin, Shelf Life, Storage */}
+            <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="rounded-2xl bg-[#F4F5F4] p-3">
+                <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#6E7370]">
+                  <MapPin className="h-3 w-3 text-[#153D2A]" />
+                  <span>Origin</span>
+                </p>
+                <p className="mt-1 text-xs font-bold text-[#111312]">{activeProduct.origin}</p>
+              </div>
+              <div className="rounded-2xl bg-[#F4F5F4] p-3">
+                <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#6E7370]">
+                  <Clock className="h-3 w-3 text-[#A93C11]" />
+                  <span>Shelf Life</span>
+                </p>
+                <p className="mt-1 text-xs font-bold text-[#111312]">{activeProduct.shelfLife}</p>
+              </div>
+              <div className="rounded-2xl bg-[#F4F5F4] p-3">
+                <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#6E7370]">
+                  <Leaf className="h-3 w-3 text-[#153D2A]" />
+                  <span>Storage</span>
+                </p>
+                <p className="mt-1 text-xs font-bold text-[#111312]">{activeProduct.storageTip}</p>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+
+          {/* Ingredients & Nutrition Facts */}
+          <div className={`grid gap-4 ${phonePreview ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`}>
+            {/* Ingredients Card */}
+            <div className="rounded-[28px] bg-white p-5 shadow-soft">
+              <p className="mb-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#6E7370]">
+                <Leaf className="h-3.5 w-3.5 text-[#153D2A]" />
+                <span>Ingredients</span>
+              </p>
+              <ul className="space-y-2">
+                {activeProduct.ingredients.map((ing, i) => (
+                  <li
+                    key={ing}
+                    className="flex items-center gap-2.5 rounded-2xl bg-[#F4F5F4] px-3 py-2 text-xs font-semibold text-[#111312]"
+                  >
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#111312] text-[10px] font-extrabold text-white tabular-nums">
+                      {i + 1}
+                    </span>
+                    <span>{ing}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Nutrition Per Pack Card */}
+            <div className="rounded-[28px] bg-white p-5 shadow-soft">
+              <p className="mb-3 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-[#6E7370]">
+                <Flame className="h-3.5 w-3.5 text-[#A93C11]" />
+                <span>Nutrition (Per {activeProduct.weight} Pack)</span>
+              </p>
+              <div className="grid grid-cols-2 gap-2.5">
+                <div className="rounded-2xl bg-[#F4F5F4] p-3">
+                  <p className="text-[10px] font-bold uppercase text-[#6E7370]">Energy</p>
+                  <p className="mt-1 font-display text-2xl font-extrabold text-[#111312] tabular-nums">
+                    {activeProduct.nutritionPerPack.energy}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-[#F4F5F4] p-3">
+                  <p className="text-[10px] font-bold uppercase text-[#6E7370]">Protein</p>
+                  <p className="mt-1 font-display text-2xl font-extrabold text-[#153D2A] tabular-nums">
+                    {activeProduct.nutritionPerPack.protein}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-[#F4F5F4] p-3">
+                  <p className="text-[10px] font-bold uppercase text-[#6E7370]">Net Carbs</p>
+                  <p className="mt-1 font-display text-2xl font-extrabold text-[#111312] tabular-nums">
+                    {activeProduct.nutritionPerPack.netCarbs}
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-[#F4F5F4] p-3">
+                  <p className="text-[10px] font-bold uppercase text-[#6E7370]">Dietary Fiber</p>
+                  <p className="mt-1 font-display text-2xl font-extrabold text-[#A93C11] tabular-nums">
+                    {activeProduct.nutritionPerPack.fiber}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* PERFORMANCE Demand Bar Chart (faithful to Screen 2 of the reel) */}
+          <div
+            className="rounded-[28px] p-5 text-white shadow-soft"
+            style={{
+              background: `linear-gradient(155deg, ${activeProduct.themeBg} 0%, ${activeProduct.themeBgDeep} 100%)`
+            }}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="font-display text-lg font-extrabold uppercase tracking-wider text-white">
+                  Popularity &amp; Demand
+                </span>
+                <p className="text-[11px] text-white/70">Packs ordered across recent days</p>
+              </div>
+
+              <div className="inline-flex rounded-full bg-white/15 p-0.5 text-[11px] font-bold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChartRange('week');
+                    setActiveBarIdx(4);
+                  }}
+                  className={`rounded-full px-3 py-1 transition ${
+                    chartRange === 'week' ? 'bg-white text-[#111312]' : 'text-white/80'
+                  }`}
+                >
+                  Week
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setChartRange('month');
+                    setActiveBarIdx(6);
+                  }}
+                  className={`rounded-full px-3 py-1 transition ${
+                    chartRange === 'month' ? 'bg-white text-[#111312]' : 'text-white/80'
+                  }`}
+                >
+                  Month
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-4 flex h-32 items-end justify-between gap-2 px-1">
+              {chartValues.map((val, idx) => {
+                const isSelected = idx === activeBarIdx % chartValues.length;
+                const heightPct = Math.max(18, Math.round((val / maxChartVal) * 100));
+                return (
+                  <button
+                    key={chartLabels[idx] || idx}
+                    type="button"
+                    onClick={() => setActiveBarIdx(idx)}
+                    className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5"
+                  >
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums transition ${
+                        isSelected
+                          ? 'bg-white text-[#111312] opacity-100 shadow-sm'
+                          : 'text-white/70 opacity-0 group-hover:opacity-100'
+                      }`}
+                    >
+                      {val}
+                    </span>
+                    <div
+                      style={{ height: `${heightPct}%` }}
+                      className={`w-full max-w-[22px] rounded-t-xl rounded-b-md transition-all duration-300 ${
+                        isSelected ? 'bg-white shadow-lg' : 'bg-white/25 group-hover:bg-white/45'
+                      }`}
+                    />
+                    <span className="text-[9px] font-medium text-white/70">{chartLabels[idx]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 };

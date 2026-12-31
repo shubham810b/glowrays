@@ -1,6 +1,13 @@
 export type CurrencyCode = 'INR' | 'USD';
 
-export type AppTab = 'home' | 'products' | 'bundle' | 'admin';
+export type AppTab = 'home' | 'products' | 'bundle' | 'cart';
+
+export interface NutritionPerPack {
+  energy: string;
+  protein: string;
+  netCarbs: string;
+  fiber: string;
+}
 
 export interface ProductSlot {
   slotNumber: 1 | 2 | 3 | 4 | 5;
@@ -9,6 +16,12 @@ export interface ProductSlot {
   weight: string;
   tagline: string;
   description: string;
+  ingredients: string[];
+  highlights: string[];
+  nutritionPerPack: NutritionPerPack;
+  shelfLife: string;
+  origin: string;
+  storageTip: string;
   category: string;
   badge: string;
   priceINR: number;

@@ -210,10 +210,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </span>
             <button
               type="button"
-              onClick={() => onNavigate('admin')}
+              onClick={() => onNavigate('products')}
               className="text-xs font-semibold text-[#153D2A] hover:underline"
             >
-              Edit slots
+              View catalog
             </button>
           </div>
 
@@ -335,7 +335,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </p>
               <p className="truncate text-[11px] text-[#6E7370]">
                 {notificationsGranted && notificationConfig.enabled
-                  ? 'Auto push active — tap Admin to customize or test'
+                  ? 'Auto push active — tap Cart to customize or test'
                   : 'Enable automatic morning Buy Now push alerts'}
               </p>
             </div>
@@ -344,12 +344,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
             type="button"
             onClick={
               notificationsGranted && notificationConfig.enabled
-                ? () => onNavigate('admin')
+                ? () => onNavigate('cart')
                 : onEnableNotifications
             }
             className="shrink-0 rounded-full bg-[#153D2A] px-3.5 py-2 text-[11px] font-bold text-white transition hover:bg-[#0D2B1D]"
           >
-            {notificationsGranted && notificationConfig.enabled ? 'Settings' : 'Enable'}
+            {notificationsGranted && notificationConfig.enabled ? 'Manage' : 'Enable'}
           </button>
         </div>
 
@@ -361,7 +361,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </h3>
             <button
               type="button"
-              onClick={() => onNavigate('admin')}
+              onClick={() => onNavigate('cart')}
               className="text-xs font-semibold text-[#6E7370] hover:text-[#111312]"
             >
               See all
@@ -372,7 +372,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             {/* Left Activity Card: Latest WhatsApp Order */}
             <button
               type="button"
-              onClick={() => onNavigate('admin')}
+              onClick={() => onNavigate('cart')}
               className="flex flex-col justify-between rounded-[26px] bg-white p-4 text-left shadow-soft transition hover:shadow-card"
             >
               <div className="flex w-full items-start justify-between">

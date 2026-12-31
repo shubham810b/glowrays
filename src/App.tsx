@@ -23,8 +23,7 @@ import { BottomDock } from './components/BottomDock';
 import { HomeView } from './components/HomeView';
 import { ProductsView } from './components/ProductsView';
 import { BundleView } from './components/BundleView';
-import { AdminView } from './components/AdminView';
-import { CartDrawer } from './components/CartDrawer';
+import { CartView } from './components/CartView';
 import { InstallAppModal } from './components/InstallAppModal';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -61,12 +60,24 @@ function isCloudSyncEnabled(): boolean {
 }
 
 export function App() {
-  const [products, setProducts] = useState<ProductSlot[]>(() =>
-    readStored(STORAGE_KEYS.products, REFERENCE_PRODUCT_SLOTS).map((p) => ({
-      ...p,
-      image: normalizeImagePath(p.image)
-    }))
-  );
+  const [products, setProducts] = useState<ProductSlot[]>(() => {
+    const stored = readStored(STORAGE_KEYS.products, REFERENCE_PRODUCT_SLOTS);
+    return REFERENCE_PRODUCT_SLOTS.map((refSlot) => {
+      const match = stored.find((s) => s.slotNumber === refSlot.slotNumber);
+      if (!match) return refSlot;
+      return {
+        ...refSlot,
+        ...match,
+        image: normalizeImagePath(match.image || refSlot.image),
+        ingredients: match.ingredients ?? refSlot.ingredients,
+        highlights: match.highlights ?? refSlot.highlights,
+        nutritionPerPack: match.nutritionPerPack ?? refSlot.nutritionPerPack,
+        shelfLife: match.shelfLife ?? refSlot.shelfLife,
+        origin: match.origin ?? refSlot.origin,
+        storageTip: match.storageTip ?? refSlot.storageTip
+      };
+    });
+  });
   const [settings, setSettings] = useState<StoreSettings>(() =>
     readStored(STORAGE_KEYS.settings, DEFAULT_STORE_SETTINGS)
   );
@@ -83,8 +94,6 @@ export function App() {
 
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [selectedProduct, setSelectedProduct] = useState<ProductSlot | null>(null);
-  const [adminInitialSlot, setAdminInitialSlot] = useState<number>(1);
-  const [cartOpen, setCartOpen] = useState(false);
   const [phonePreview, setPhonePreview] = useState(false);
   const [installModalOpen, setInstallModalOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -141,12 +150,8 @@ export function App() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const action = params.get('action');
-    if (action === 'bundle') {
-      setActiveTab('bundle');
-    } else if (action === 'cart') {
-      setCartOpen(true);
-    } else if (action === 'home') {
-      setActiveTab('home');
+    if (action === 'bundle' || action === 'cart' || action === 'home') {
+      setActiveTab(action);
     }
   }, []);
 
@@ -166,8 +171,7 @@ export function App() {
       ) {
         setNotificationConfig((prev) => ({ ...prev, lastTriggeredDate: todayKey }));
         void showNotificationNow(notificationConfig, (target) => {
-          if (target === 'cart') setCartOpen(true);
-          else setActiveTab(target);
+          setActiveTab(target);
         });
       }
     };
@@ -265,16 +269,6 @@ export function App() {
     setCart([]);
   };
 
-  const handleUpdateSlot = (slotNumber: number, updated: Partial<ProductSlot>) => {
-    setProducts((prev) =>
-      prev.map((slot) => (slot.slotNumber === slotNumber ? { ...slot, ...updated } : slot))
-    );
-  };
-
-  const handleResetSlots = () => {
-    setProducts(REFERENCE_PRODUCT_SLOTS);
-  };
-
   const handleUpdateSettings = (updated: Partial<StoreSettings>) => {
     setSettings((prev) => ({ ...prev, ...updated }));
   };
@@ -301,27 +295,10 @@ export function App() {
 
   const handleTestPushNow = async () => {
     const sent = await showNotificationNow(notificationConfig, (target) => {
-      if (target === 'cart') setCartOpen(true);
-      else setActiveTab(target);
+      setActiveTab(target);
     });
     setNotificationsGranted(getBrowserNotificationPermission() === 'granted' || sent);
     return sent;
-  };
-
-  const handlePublishLiveSync = async (): Promise<boolean> => {
-    if (!isCloudSyncEnabled()) {
-      return false;
-    }
-    try {
-      const res = await fetch('/api/store-data', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ products, settings, notificationConfig })
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
   };
 
   const handleSelectProduct = (product: ProductSlot) => {
@@ -332,7 +309,7 @@ export function App() {
   const handleBuyNowSingle = (product: ProductSlot, qty = 1) => {
     addToCart(product, qty);
     setSelectedProduct(null);
-    setCartOpen(true);
+    setActiveTab('cart');
   };
 
   const handleBuyBundleNow = (params: {
@@ -342,7 +319,7 @@ export function App() {
     finalUSD: number;
   }) => {
     addBundleToCart(params);
-    setCartOpen(true);
+    setActiveTab('cart');
   };
 
   const mainContent = (
@@ -364,7 +341,7 @@ export function App() {
           onAddToCart={(p) => addToCart(p, 1)}
           onSelectProduct={handleSelectProduct}
           onNavigate={setActiveTab}
-          onOpenCart={() => setCartOpen(true)}
+          onOpenCart={() => setActiveTab('cart')}
           phonePreview={phonePreview}
         />
       )}
@@ -378,10 +355,6 @@ export function App() {
           onSelectProduct={setSelectedProduct}
           onAddToCart={addToCart}
           onBuyNowSingle={handleBuyNowSingle}
-          onEditInAdmin={(slotNum) => {
-            setAdminInitialSlot(slotNum);
-            setActiveTab('admin');
-          }}
           phonePreview={phonePreview}
         />
       )}
@@ -396,22 +369,23 @@ export function App() {
         />
       )}
 
-      {activeTab === 'admin' && (
-        <AdminView
-          products={products}
+      {activeTab === 'cart' && (
+        <CartView
+          items={cart}
+          currency={settings.currency}
           settings={settings}
           orders={orders}
           notificationConfig={notificationConfig}
           notificationsGranted={notificationsGranted}
           phonePreview={phonePreview}
-          initialSlot={adminInitialSlot}
-          onUpdateSlot={handleUpdateSlot}
-          onResetSlots={handleResetSlots}
+          onUpdateQty={handleUpdateCartQty}
+          onRemoveItem={handleRemoveCartItem}
+          onPlaceWhatsAppOrder={handlePlaceWhatsAppOrder}
           onUpdateSettings={handleUpdateSettings}
           onUpdateNotificationConfig={handleUpdateNotificationConfig}
           onEnableNotifications={handleEnableNotifications}
           onTestPushNow={handleTestPushNow}
-          onPublishLiveSync={handlePublishLiveSync}
+          onNavigate={setActiveTab}
         />
       )}
     </>
@@ -424,7 +398,7 @@ export function App() {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         cartCount={cartCount}
-        onOpenCart={() => setCartOpen(true)}
+        onOpenCart={() => setActiveTab('cart')}
         phonePreview={phonePreview}
         onTogglePhonePreview={() => setPhonePreview((v) => !v)}
         onInstallApp={() => {
@@ -443,7 +417,7 @@ export function App() {
         notificationsGranted={notificationsGranted}
         onEnableNotifications={() => {
           if (notificationsGranted && notificationConfig.enabled) {
-            setActiveTab('admin');
+            setActiveTab('cart');
           } else {
             void handleEnableNotifications();
           }
@@ -462,6 +436,7 @@ export function App() {
               <BottomDock
                 activeTab={activeTab}
                 onTabChange={setActiveTab}
+                cartCount={cartCount}
                 insidePhoneFrame
               />
             </div>
@@ -471,19 +446,9 @@ export function App() {
         <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">{mainContent}</main>
       )}
 
-      {!phonePreview && <BottomDock activeTab={activeTab} onTabChange={setActiveTab} />}
-
-      <CartDrawer
-        isOpen={cartOpen}
-        onClose={() => setCartOpen(false)}
-        items={cart}
-        currency={settings.currency}
-        settings={settings}
-        onUpdateQty={handleUpdateCartQty}
-        onRemoveItem={handleRemoveCartItem}
-        onPlaceWhatsAppOrder={handlePlaceWhatsAppOrder}
-        onOpenAdminSettings={() => setActiveTab('admin')}
-      />
+      {!phonePreview && (
+        <BottomDock activeTab={activeTab} onTabChange={setActiveTab} cartCount={cartCount} />
+      )}
 
       <InstallAppModal
         isOpen={installModalOpen}
