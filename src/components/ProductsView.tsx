@@ -1,10 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Plus,
-  Check,
-  Minus,
-  MessageCircle,
-  ShoppingBag,
   Star,
   Sparkles,
   Leaf,
@@ -21,8 +16,6 @@ interface ProductsViewProps {
   cartQuantities: Record<string, number>;
   selectedProduct: ProductSlot | null;
   onSelectProduct: (product: ProductSlot | null) => void;
-  onAddToCart: (product: ProductSlot, qty?: number) => void;
-  onBuyNowSingle: (product: ProductSlot, qty?: number) => void;
   phonePreview: boolean;
 }
 
@@ -34,31 +27,12 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
   cartQuantities,
   selectedProduct,
   onSelectProduct,
-  onAddToCart,
-  onBuyNowSingle,
   phonePreview
 }) => {
-  const [addedId, setAddedId] = useState<string | null>(null);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
   const [chartRange, setChartRange] = useState<'week' | 'month'>('month');
   const [activeBarIdx, setActiveBarIdx] = useState<number>(6);
 
   const activeProduct = selectedProduct ?? products[0];
-  const activeQty = quantities[activeProduct.id] ?? 1;
-  const activeInCart = cartQuantities[activeProduct.id] ?? 0;
-
-  const adjustQty = (id: string, delta: number) => {
-    setQuantities((prev) => ({
-      ...prev,
-      [id]: Math.max(1, (prev[id] ?? 1) + delta)
-    }));
-  };
-
-  const handleAdd = (product: ProductSlot, qty = 1) => {
-    onAddToCart(product, qty);
-    setAddedId(product.id);
-    window.setTimeout(() => setAddedId((c) => (c === product.id ? null : c)), 1100);
-  };
 
   const chartValues =
     chartRange === 'week' ? activeProduct.weeklySales : activeProduct.monthlySales;
@@ -187,65 +161,6 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                   {activeProduct.stock} packs
                 </span>
               </div>
-            </div>
-
-            {/* - | Add (qty) [N in cart] | + & Buy Now */}
-            <div className="relative z-10 mt-4 space-y-2.5">
-              <div className="flex items-center gap-1.5 rounded-full bg-[#111312] p-1 shadow-md">
-                <button
-                  type="button"
-                  aria-label={`Decrease quantity for ${activeProduct.name}`}
-                  onClick={() => adjustQty(activeProduct.id, -1)}
-                  disabled={activeQty <= 1}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  <Minus className="h-3.5 w-3.5" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleAdd(activeProduct, activeQty)}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-xs font-bold text-white transition ${
-                    addedId === activeProduct.id ? 'bg-emerald-600' : 'hover:bg-white/10'
-                  }`}
-                >
-                  {addedId === activeProduct.id ? (
-                    <Check className="h-3.5 w-3.5 shrink-0" />
-                  ) : (
-                    <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
-                  )}
-                  <span className="whitespace-nowrap">
-                    {addedId === activeProduct.id ? `Added ${activeQty}!` : `Add (${activeQty})`}
-                  </span>
-                  <span
-                    className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                      activeInCart > 0
-                        ? 'bg-emerald-500/25 text-emerald-200'
-                        : 'bg-white/10 text-white/70'
-                    }`}
-                  >
-                    {activeInCart} in cart
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  aria-label={`Increase quantity for ${activeProduct.name}`}
-                  onClick={() => adjustQty(activeProduct.id, 1)}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-[#111312] transition hover:bg-white/90"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onBuyNowSingle(activeProduct, activeQty)}
-                className="flex w-full items-center justify-center gap-1.5 rounded-full bg-white py-3 text-xs font-extrabold text-[#111312] shadow-md transition hover:bg-white/90"
-              >
-                <MessageCircle className="h-3.5 w-3.5 text-[#153D2A]" />
-                <span>Buy Now ({activeQty}) • WhatsApp</span>
-              </button>
             </div>
           </div>
         </section>

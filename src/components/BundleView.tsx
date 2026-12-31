@@ -5,6 +5,8 @@ import { formatINR } from '../utils/format';
 
 interface BundleViewProps {
   products: ProductSlot[];
+  cartQuantities: Record<string, number>;
+  cartCount: number;
   phonePreview: boolean;
   onAddBundleToCart: (params: {
     items: { product: ProductSlot; qty: number }[];
@@ -22,6 +24,8 @@ const DISCOUNT_OPTIONS = [0, 10, 15, 20] as const;
 
 export const BundleView: React.FC<BundleViewProps> = ({
   products,
+  cartQuantities,
+  cartCount,
   phonePreview,
   onAddBundleToCart,
   onBuyBundleNow
@@ -93,9 +97,20 @@ export const BundleView: React.FC<BundleViewProps> = ({
             {bundleHeadline}
           </h2>
         </div>
-        <span className="rounded-full bg-[#F4F5F4] px-3.5 py-1.5 text-xs font-bold text-[#111312]">
-          All 5 Slots Available
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-[#F4F5F4] px-3.5 py-1.5 text-xs font-bold text-[#111312] tabular-nums">
+            In Cart: {cartCount}
+          </span>
+          {Object.values(cartQuantities).some((q) => q > 0) && (
+            <button
+              type="button"
+              onClick={() => setQuantities({ ...cartQuantities })}
+              className="rounded-full bg-[#153D2A] px-3.5 py-1.5 text-xs font-bold text-white transition hover:bg-[#0D2B1D]"
+            >
+              Use Cart Items
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Product Selector Cards (matching side-by-side cards with - / + steppers in Screen 3) */}
@@ -106,6 +121,7 @@ export const BundleView: React.FC<BundleViewProps> = ({
       >
         {products.map((product) => {
           const qty = quantities[product.id] ?? 0;
+          const inCartQty = cartQuantities[product.id] ?? 0;
           return (
             <div
               key={product.id}
@@ -127,9 +143,20 @@ export const BundleView: React.FC<BundleViewProps> = ({
                   />
                 </div>
                 <p className="line-clamp-1 text-xs font-bold text-white">{product.name}</p>
-                <p className="text-[11px] font-semibold text-white/80 tabular-nums">
-                  {formatINR(product.priceINR)}
-                </p>
+                <div className="mt-0.5 flex items-center justify-between gap-1">
+                  <p className="text-[11px] font-semibold text-white/80 tabular-nums">
+                    {formatINR(product.priceINR)}
+                  </p>
+                  <span
+                    className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                      inCartQty > 0
+                        ? 'bg-emerald-500/25 text-emerald-200'
+                        : 'bg-white/10 text-white/70'
+                    }`}
+                  >
+                    {inCartQty} in cart
+                  </span>
+                </div>
               </div>
 
               {/* Quantity Stepper matching Screen 3 */}

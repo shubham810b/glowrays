@@ -243,12 +243,6 @@ export function App() {
     setActiveTab('products');
   };
 
-  const handleBuyNowSingle = (product: ProductSlot, qty = 1) => {
-    addToCart(product, qty);
-    setSelectedProduct(null);
-    setActiveTab('cart');
-  };
-
   const handleBuyBundleNow = (params: {
     items: { product: ProductSlot; qty: number }[];
     discountPct: number;
@@ -265,7 +259,6 @@ export function App() {
           brandName={settings.brandName}
           clubTag={settings.clubTag}
           products={products}
-          cartCount={cartCount}
           cartQuantities={cartQuantities}
           orders={orders}
           notificationConfig={notificationConfig}
@@ -273,10 +266,9 @@ export function App() {
           onEnableNotifications={() => {
             void handleEnableNotifications();
           }}
-          onAddToCart={(p) => addToCart(p, 1)}
+          onAddToCart={addToCart}
           onSelectProduct={handleSelectProduct}
           onNavigate={setActiveTab}
-          onOpenCart={() => setActiveTab('cart')}
           phonePreview={phonePreview}
         />
       )}
@@ -287,8 +279,6 @@ export function App() {
           cartQuantities={cartQuantities}
           selectedProduct={selectedProduct}
           onSelectProduct={setSelectedProduct}
-          onAddToCart={addToCart}
-          onBuyNowSingle={handleBuyNowSingle}
           phonePreview={phonePreview}
         />
       )}
@@ -296,6 +286,8 @@ export function App() {
       {activeTab === 'bundle' && (
         <BundleView
           products={products}
+          cartQuantities={cartQuantities}
+          cartCount={cartCount}
           phonePreview={phonePreview}
           onAddBundleToCart={addBundleToCart}
           onBuyBundleNow={handleBuyBundleNow}

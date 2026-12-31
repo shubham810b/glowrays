@@ -3,12 +3,11 @@ import {
   ChevronRight,
   ChevronLeft,
   Plus,
-  Gift,
+  Minus,
   ShoppingBag,
   Star,
   Sparkles,
   Check,
-  MessageCircle,
   BellRing
 } from 'lucide-react';
 import { AppTab, NotificationScheduleConfig, OrderActivity, ProductSlot } from '../types';
@@ -19,16 +18,14 @@ interface HomeViewProps {
   brandName: string;
   clubTag: string;
   products: ProductSlot[];
-  cartCount: number;
   cartQuantities: Record<string, number>;
   orders: OrderActivity[];
   notificationConfig: NotificationScheduleConfig;
   notificationsGranted: boolean;
   onEnableNotifications: () => void;
-  onAddToCart: (product: ProductSlot) => void;
+  onAddToCart: (product: ProductSlot, qty?: number) => void;
   onSelectProduct: (product: ProductSlot) => void;
   onNavigate: (tab: AppTab) => void;
-  onOpenCart: () => void;
   phonePreview: boolean;
 }
 
@@ -36,7 +33,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
   brandName,
   clubTag,
   products,
-  cartCount,
   cartQuantities,
   orders,
   notificationConfig,
@@ -45,21 +41,93 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onAddToCart,
   onSelectProduct,
   onNavigate,
-  onOpenCart,
   phonePreview
 }) => {
   const [heroIdx, setHeroIdx] = useState(0);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
+  const [quantities, setQuantities] = useState<Record<string, number>>({});
 
   const safeIdx = heroIdx % products.length;
   const heroProduct = products[safeIdx];
-  const heroInCart = cartQuantities[heroProduct.id] ?? 0;
   const latestOrder = orders[0];
 
+  const getQty = (id: string) => quantities[id] ?? 1;
+
+  const adjustQty = (id: string, delta: number) => {
+    setQuantities((prev) => ({
+      ...prev,
+      [id]: Math.max(1, (prev[id] ?? 1) + delta)
+    }));
+  };
+
   const handleQuickAdd = (product: ProductSlot) => {
-    onAddToCart(product);
+    const qty = getQty(product.id);
+    onAddToCart(product, qty);
     setJustAddedId(product.id);
     window.setTimeout(() => setJustAddedId((cur) => (cur === product.id ? null : cur)), 1100);
+  };
+
+  const renderCartStepper = (product: ProductSlot, compact = false) => {
+    const qty = getQty(product.id);
+    const inCartQty = cartQuantities[product.id] ?? 0;
+    const isAdded = justAddedId === product.id;
+
+    return (
+      <div
+        className={`flex items-center gap-1 rounded-full bg-[#111312] p-1 text-white shadow-sm ${
+          compact ? 'flex-1 sm:flex-initial' : 'inline-flex shadow-md'
+        }`}
+      >
+        <button
+          type="button"
+          aria-label={`Decrease quantity for ${product.name}`}
+          onClick={() => adjustQty(product.id, -1)}
+          disabled={qty <= 1}
+          className={`flex shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40 ${
+            compact ? 'h-7 w-7' : 'h-8 w-8'
+          }`}
+        >
+          <Minus className="h-3 w-3" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => handleQuickAdd(product)}
+          className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2.5 font-bold text-white transition active:scale-95 ${
+            compact ? 'py-1 text-[11px]' : 'py-1.5 text-xs'
+          } ${isAdded ? 'bg-emerald-600' : 'hover:bg-white/10'}`}
+        >
+          {isAdded ? (
+            <Check className="h-3.5 w-3.5 shrink-0" />
+          ) : (
+            <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
+          )}
+          <span className="whitespace-nowrap">
+            {isAdded ? `Added ${qty}!` : compact ? `Add (${qty})` : `Add to Cart (${qty})`}
+          </span>
+          <span
+            className={`whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
+              inCartQty > 0
+                ? 'bg-emerald-500/25 text-emerald-200'
+                : 'bg-white/15 text-white/75'
+            }`}
+          >
+            {inCartQty} in cart
+          </span>
+        </button>
+
+        <button
+          type="button"
+          aria-label={`Increase quantity for ${product.name}`}
+          onClick={() => adjustQty(product.id, 1)}
+          className={`flex shrink-0 items-center justify-center rounded-full bg-white text-[#111312] transition hover:bg-white/90 ${
+            compact ? 'h-7 w-7' : 'h-8 w-8'
+          }`}
+        >
+          <Plus className="h-3 w-3" />
+        </button>
+      </div>
+    );
   };
 
   return (
@@ -124,38 +192,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </h2>
             <p className="mt-1.5 max-w-xs text-center text-xs text-white/75">{heroProduct.tagline}</p>
 
-            {/* Floating White Price Pill + Quick Add */}
+            {/* Floating White Price Pill + Add to Cart (- / +) */}
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-              <span className="rounded-full bg-white px-5 py-2 text-sm font-extrabold text-[#111312] shadow-md tabular-nums">
+              <span className="rounded-full bg-white px-5 py-2.5 text-sm font-extrabold text-[#111312] shadow-md tabular-nums">
                 {formatINR(heroProduct.priceINR)}
               </span>
 
-              <button
-                type="button"
-                onClick={() => handleQuickAdd(heroProduct)}
-                className="inline-flex items-center gap-2 rounded-full bg-[#111312] px-4 py-2 text-xs font-bold text-white shadow-md transition hover:bg-black active:scale-95"
-              >
-                {justAddedId === heroProduct.id ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>Added</span>
-                  </>
-                ) : (
-                  <>
-                    <Plus className="h-3.5 w-3.5" />
-                    <span>Add to Cart</span>
-                  </>
-                )}
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                    heroInCart > 0
-                      ? 'bg-emerald-500/25 text-emerald-200'
-                      : 'bg-white/15 text-white/75'
-                  }`}
-                >
-                  {heroInCart} in cart
-                </span>
-              </button>
+              {renderCartStepper(heroProduct)}
             </div>
           </div>
 
@@ -213,104 +256,63 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </button>
           </div>
 
-          <div className="space-y-2">
-            {products.map((product) => {
-              const added = justAddedId === product.id;
-              const inCartQty = cartQuantities[product.id] ?? 0;
-              return (
-                <div
-                  key={product.id}
-                  className="flex items-center justify-between gap-3 rounded-[24px] bg-white p-2.5 pr-3 shadow-soft transition hover:shadow-card"
+          <div className="space-y-2.5">
+            {products.map((product) => (
+              <div
+                key={product.id}
+                className="flex flex-wrap items-center justify-between gap-2.5 rounded-[24px] bg-white p-2.5 pr-3 shadow-soft transition hover:shadow-card"
+              >
+                <button
+                  type="button"
+                  onClick={() => onSelectProduct(product)}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left"
                 >
+                  <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-black/5">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="rounded-md bg-[#F4F5F4] px-1.5 py-0.5 text-[10px] font-bold text-[#6E7370]">
+                        S{product.slotNumber}
+                      </span>
+                      <p className="truncate text-sm font-semibold text-[#111312]">
+                        {product.name}, {product.weight}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#6E7370]">
+                      <span className="truncate">{product.category}</span>
+                      <span>•</span>
+                      <span className="font-bold text-[#111312] tabular-nums">
+                        {formatINR(product.priceINR)}
+                      </span>
+                    </div>
+                  </div>
+                </button>
+
+                <div
+                  className={`flex items-center gap-2 ${
+                    phonePreview
+                      ? 'w-full justify-between'
+                      : 'w-full justify-between sm:w-auto sm:justify-end'
+                  }`}
+                >
+                  {renderCartStepper(product, true)}
                   <button
                     type="button"
+                    aria-label={`Open ${product.name}`}
                     onClick={() => onSelectProduct(product)}
-                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#111312] text-white transition hover:bg-[#2a2e2c]"
                   >
-                    <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-black/5">
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="rounded-md bg-[#F4F5F4] px-1.5 py-0.5 text-[10px] font-bold text-[#6E7370]">
-                          S{product.slotNumber}
-                        </span>
-                        <p className="truncate text-sm font-semibold text-[#111312]">
-                          {product.name}, {product.weight}
-                        </p>
-                      </div>
-                      <p className="truncate text-[11px] text-[#6E7370]">{product.category}</p>
-                    </div>
+                    <ChevronRight className="h-4 w-4" />
                   </button>
-
-                  <div className="flex shrink-0 items-center gap-2">
-                    <span className="text-sm font-bold text-[#111312] tabular-nums">
-                      {formatINR(product.priceINR)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleQuickAdd(product)}
-                      className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition active:scale-95 tabular-nums ${
-                        added
-                          ? 'bg-emerald-600 text-white'
-                          : inCartQty > 0
-                            ? 'bg-[#153D2A] text-white hover:bg-[#0D2B1D]'
-                            : 'bg-[#F4F5F4] text-[#111312] hover:bg-[#153D2A] hover:text-white'
-                      }`}
-                    >
-                      {added
-                        ? `Added (${inCartQty})`
-                        : inCartQty > 0
-                          ? `+ Cart (${inCartQty})`
-                          : '+ Cart'}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Open ${product.name}`}
-                      onClick={() => onSelectProduct(product)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-[#111312] text-white transition hover:bg-[#2a2e2c]"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
-                  </div>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
-        </div>
-
-        {/* Dual Pill Action Row (Screen 1 signature: black pill + white pill) */}
-        <div className="grid grid-cols-2 gap-3 pt-1">
-          <button
-            type="button"
-            onClick={cartCount > 0 ? onOpenCart : () => handleQuickAdd(heroProduct)}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#111312] px-4 py-3.5 text-xs font-bold text-white shadow-soft transition hover:bg-[#252826] active:scale-[0.99]"
-          >
-            {cartCount > 0 ? (
-              <>
-                <MessageCircle className="h-4 w-4 text-emerald-400" />
-                <span>Buy Now ({cartCount})</span>
-              </>
-            ) : (
-              <>
-                <Plus className="h-4 w-4" />
-                <span>Add to Cart</span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onNavigate('bundle')}
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-black/10 bg-white px-4 py-3.5 text-xs font-bold text-[#111312] shadow-soft transition hover:bg-[#F8F9F8] active:scale-[0.99]"
-          >
-            <Gift className="h-4 w-4 text-[#153D2A]" />
-            <span>Create bundle</span>
-          </button>
         </div>
 
         {/* Daily 10 AM Buy Alert Banner */}
