@@ -423,16 +423,21 @@ export function App() {
         brandName={settings.brandName}
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        currency={settings.currency}
-        onToggleCurrency={() =>
-          handleUpdateSettings({ currency: settings.currency === 'INR' ? 'USD' : 'INR' })
-        }
         cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
         phonePreview={phonePreview}
         onTogglePhonePreview={() => setPhonePreview((v) => !v)}
-        onOpenInstall={() => setInstallModalOpen(true)}
-        canQuickInstall={Boolean(installPrompt)}
+        onInstallApp={() => {
+          if (installPrompt) {
+            void installPrompt
+              .prompt()
+              .then(() => installPrompt.userChoice)
+              .then(() => setInstallPrompt(null))
+              .catch(() => setInstallModalOpen(true));
+          } else {
+            setInstallModalOpen(true);
+          }
+        }}
         dailyAlertEnabled={notificationConfig.enabled}
         dailyAlertTime24={notificationConfig.time24}
         notificationsGranted={notificationsGranted}

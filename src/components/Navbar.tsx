@@ -1,20 +1,17 @@
 import React from 'react';
 import { Monitor, ShoppingBag, Smartphone, Download, BellRing, Bell } from 'lucide-react';
-import { AppTab, CurrencyCode } from '../types';
+import { AppTab } from '../types';
 import { formatTime12 } from '../utils/notifications';
 
 interface NavbarProps {
   brandName: string;
   activeTab: AppTab;
   onTabChange: (tab: AppTab) => void;
-  currency: CurrencyCode;
-  onToggleCurrency: () => void;
   cartCount: number;
   onOpenCart: () => void;
   phonePreview: boolean;
   onTogglePhonePreview: () => void;
-  onOpenInstall: () => void;
-  canQuickInstall: boolean;
+  onInstallApp: () => void;
   dailyAlertEnabled: boolean;
   dailyAlertTime24: string;
   notificationsGranted: boolean;
@@ -32,14 +29,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   brandName,
   activeTab,
   onTabChange,
-  currency,
-  onToggleCurrency,
   cartCount,
   onOpenCart,
   phonePreview,
   onTogglePhonePreview,
-  onOpenInstall,
-  canQuickInstall,
+  onInstallApp,
   dailyAlertEnabled,
   dailyAlertTime24,
   notificationsGranted,
@@ -127,11 +121,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             type="button"
-            onClick={onToggleCurrency}
-            title="Switch currency (INR / USD)"
-            className="shrink-0 whitespace-nowrap rounded-full border border-black/10 bg-white px-2.5 py-2 text-xs font-bold text-[#111312] shadow-sm transition hover:bg-[#F8F9F8] sm:px-3"
+            onClick={onInstallApp}
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#153D2A]/20 bg-[#153D2A]/10 px-3 py-2 text-xs font-bold text-[#153D2A] shadow-sm transition hover:bg-[#153D2A] hover:text-white"
           >
-            {currency === 'INR' ? '₹ INR' : '$ USD'}
+            <Download className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              Install<span className="hidden sm:inline"> App</span>
+            </span>
           </button>
 
           <button
@@ -146,15 +142,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             {phonePreview ? <Monitor className="h-3.5 w-3.5 shrink-0" /> : <Smartphone className="h-3.5 w-3.5 shrink-0" />}
             <span>{phonePreview ? 'Website' : 'App View'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenInstall}
-            className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/10 bg-white px-3 py-2 text-xs font-semibold text-[#111312] shadow-sm transition hover:bg-[#F8F9F8] xl:inline-flex"
-          >
-            <Download className="h-3.5 w-3.5 shrink-0 text-[#153D2A]" />
-            <span>{canQuickInstall ? 'Install App' : 'Get App'}</span>
           </button>
 
           <button
