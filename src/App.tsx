@@ -49,9 +49,23 @@ function readStored<T>(key: string, fallback: T): T {
   }
 }
 
+function normalizeImagePath(img: string): string {
+  return img.startsWith('/products/') ? `.${img}` : img;
+}
+
+function isCloudSyncEnabled(): boolean {
+  return (
+    import.meta.env.VITE_ENABLE_CLOUD_SYNC === 'true' ||
+    window.location.hostname.endsWith('.netlify.app')
+  );
+}
+
 export function App() {
   const [products, setProducts] = useState<ProductSlot[]>(() =>
-    readStored(STORAGE_KEYS.products, REFERENCE_PRODUCT_SLOTS)
+    readStored(STORAGE_KEYS.products, REFERENCE_PRODUCT_SLOTS).map((p) => ({
+      ...p,
+      image: normalizeImagePath(p.image)
+    }))
   );
   const [settings, setSettings] = useState<StoreSettings>(() =>
     readStored(STORAGE_KEYS.settings, DEFAULT_STORE_SETTINGS)
@@ -96,11 +110,9 @@ export function App() {
     scheduleNativeAndroidDailyNotification(notificationConfig);
   }, [notificationConfig]);
 
-  // Pull latest cloud catalog/settings when running on deployed live domain
+  // Pull latest cloud catalog/settings when cloud backend (Netlify) is enabled
   useEffect(() => {
-    const isLiveHosted =
-      window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
-    if (!isLiveHosted && import.meta.env.VITE_ENABLE_CLOUD_SYNC !== 'true') return;
+    if (!isCloudSyncEnabled()) return;
 
     fetch('/api/store-data')
       .then((res) => (res.ok ? res.json() : null))
@@ -224,7 +236,7 @@ export function App() {
       unitPriceINR: params.finalINR,
       unitPriceUSD: params.finalUSD,
       quantity: 1,
-      image: params.items[0]?.product.image ?? '/products/slot-1-matcha.jpg',
+      image: params.items[0]?.product.image ?? './products/slot-1-matcha.jpg',
       themeBg: '#153D2A',
       bundleItems: params.items.map((e) => ({
         name: e.product.name,
@@ -297,9 +309,7 @@ export function App() {
   };
 
   const handlePublishLiveSync = async (): Promise<boolean> => {
-    const isLiveHosted =
-      window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1';
-    if (!isLiveHosted && import.meta.env.VITE_ENABLE_CLOUD_SYNC !== 'true') {
+    if (!isCloudSyncEnabled()) {
       return false;
     }
     try {

@@ -198,15 +198,15 @@ export async function showNotificationNow(
   }
   if (permission !== 'granted') return false;
 
-  const targetUrl = `/?action=${config.targetAction}`;
+  const targetUrl = `./?action=${config.targetAction}`;
 
   if ('serviceWorker' in navigator) {
     try {
       const reg = await navigator.serviceWorker.ready;
       await reg.showNotification(config.title, {
         body: config.body,
-        icon: '/icon.svg',
-        badge: '/icon.svg',
+        icon: './icon.svg',
+        badge: './icon.svg',
         tag: 'glowrays-daily-10am',
         data: { url: targetUrl }
       });
@@ -218,7 +218,7 @@ export async function showNotificationNow(
 
   const notif = new Notification(config.title, {
     body: config.body,
-    icon: '/icon.svg',
+    icon: './icon.svg',
     tag: 'glowrays-daily-10am'
   });
   notif.onclick = () => {

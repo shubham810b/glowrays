@@ -1,5 +1,5 @@
 const CACHE_NAME = 'glowrays-v3';
-const CORE_ASSETS = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
+const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -37,7 +37,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('/')))
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./')))
     );
     return;
   }
@@ -59,7 +59,7 @@ self.addEventListener('push', (event) => {
   let payload = {
     title: 'Glowrays 10 AM Fresh Drop! ☀️',
     body: 'Tap to Buy Now & grab your favorite Glowrays snacks!',
-    url: '/?action=buy'
+    url: './?action=buy'
   };
 
   if (event.data) {
@@ -74,11 +74,11 @@ self.addEventListener('push', (event) => {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: '/icon.svg',
-      badge: '/icon.svg',
+      icon: './icon.svg',
+      badge: './icon.svg',
       tag: 'glowrays-daily-10am',
       renotify: true,
-      data: { url: payload.url || '/?action=buy' },
+      data: { url: payload.url || './?action=buy' },
       actions: [{ action: 'buy', title: 'Buy Now' }]
     })
   );
@@ -86,7 +86,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = (event.notification.data && event.notification.data.url) || '/?action=buy';
+  const targetUrl = (event.notification.data && event.notification.data.url) || './?action=buy';
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {

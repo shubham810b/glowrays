@@ -16,7 +16,7 @@ if ('serviceWorker' in navigator) {
     });
 
     navigator.serviceWorker
-      .register('/sw.js', { updateViaCache: 'none' })
+      .register('./sw.js', { updateViaCache: 'none' })
       .then((reg) => {
         // Check for new deployments when the user returns to the PWA/app
         document.addEventListener('visibilitychange', () => {
