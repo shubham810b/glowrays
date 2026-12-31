@@ -344,6 +344,7 @@ export function App() {
           products={products}
           currency={settings.currency}
           cartCount={cartCount}
+          cartQuantities={cartQuantities}
           orders={orders}
           notificationConfig={notificationConfig}
           notificationsGranted={notificationsGranted}

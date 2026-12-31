@@ -168,17 +168,26 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleAdd(product, cardQty)}
-                      className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-2 text-xs font-bold transition active:scale-95 ${
+                      className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2 text-xs font-bold transition active:scale-95 ${
                         isAdded ? 'bg-emerald-600 text-white' : 'text-white hover:bg-white/10'
                       }`}
                     >
                       {isAdded ? (
-                        <Check className="h-3.5 w-3.5" />
+                        <Check className="h-3.5 w-3.5 shrink-0" />
                       ) : (
-                        <ShoppingBag className="h-3.5 w-3.5" />
+                        <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
                       )}
-                      <span>
-                        {isAdded ? `Added ${cardQty}!` : `Add to Cart (${cardQty})`}
+                      <span className="whitespace-nowrap">
+                        {isAdded ? `Added ${cardQty}!` : `Add (${cardQty})`}
+                      </span>
+                      <span
+                        className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                          inCartQty > 0
+                            ? 'bg-emerald-500/25 text-emerald-200'
+                            : 'bg-white/10 text-white/70'
+                        }`}
+                      >
+                        {inCartQty} in cart
                       </span>
                     </button>
 
@@ -316,19 +325,28 @@ export const ProductsView: React.FC<ProductsViewProps> = ({
                   onClick={() => {
                     handleAdd(selectedProduct, detailQty);
                   }}
-                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-full py-2.5 text-xs font-bold text-white transition ${
+                  className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-xs font-bold text-white transition ${
                     addedId === selectedProduct.id ? 'bg-emerald-600' : 'hover:bg-white/10'
                   }`}
                 >
                   {addedId === selectedProduct.id ? (
-                    <Check className="h-3.5 w-3.5" />
+                    <Check className="h-3.5 w-3.5 shrink-0" />
                   ) : (
-                    <ShoppingBag className="h-3.5 w-3.5" />
+                    <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
                   )}
-                  <span>
+                  <span className="whitespace-nowrap">
                     {addedId === selectedProduct.id
                       ? `Added ${detailQty}!`
-                      : `Add to Cart (${detailQty})`}
+                      : `Add (${detailQty})`}
+                  </span>
+                  <span
+                    className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                      (cartQuantities[selectedProduct.id] ?? 0) > 0
+                        ? 'bg-emerald-500/25 text-emerald-200'
+                        : 'bg-white/10 text-white/70'
+                    }`}
+                  >
+                    {cartQuantities[selectedProduct.id] ?? 0} in cart
                   </span>
                 </button>
 

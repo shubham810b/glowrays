@@ -21,6 +21,7 @@ interface HomeViewProps {
   products: ProductSlot[];
   currency: CurrencyCode;
   cartCount: number;
+  cartQuantities: Record<string, number>;
   orders: OrderActivity[];
   notificationConfig: NotificationScheduleConfig;
   notificationsGranted: boolean;
@@ -38,6 +39,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   products,
   currency,
   cartCount,
+  cartQuantities,
   orders,
   notificationConfig,
   notificationsGranted,
@@ -55,6 +57,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   const safeIdx = heroIdx % heroPool.length;
   const heroProduct = heroPool[safeIdx];
+  const heroInCart = cartQuantities[heroProduct.id] ?? 0;
   const latestOrder = orders[0];
 
   const handleQuickAdd = (product: ProductSlot) => {
@@ -134,12 +137,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleQuickAdd(heroProduct)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#111312] px-4 py-2 text-xs font-bold text-white shadow-md transition hover:bg-black active:scale-95"
+                className="inline-flex items-center gap-2 rounded-full bg-[#111312] px-4 py-2 text-xs font-bold text-white shadow-md transition hover:bg-black active:scale-95"
               >
                 {justAddedId === heroProduct.id ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-400" />
-                    <span>Added to Cart</span>
+                    <span>Added</span>
                   </>
                 ) : (
                   <>
@@ -147,6 +150,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <span>Add to Cart</span>
                   </>
                 )}
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
+                    heroInCart > 0
+                      ? 'bg-emerald-500/25 text-emerald-200'
+                      : 'bg-white/15 text-white/75'
+                  }`}
+                >
+                  {heroInCart} in cart
+                </span>
               </button>
             </div>
           </div>
@@ -208,6 +220,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <div className="space-y-2">
             {products.map((product) => {
               const added = justAddedId === product.id;
+              const inCartQty = cartQuantities[product.id] ?? 0;
               return (
                 <div
                   key={product.id}
@@ -245,13 +258,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <button
                       type="button"
                       onClick={() => handleQuickAdd(product)}
-                      className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition active:scale-95 ${
+                      className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition active:scale-95 tabular-nums ${
                         added
                           ? 'bg-emerald-600 text-white'
-                          : 'bg-[#F4F5F4] text-[#111312] hover:bg-[#153D2A] hover:text-white'
+                          : inCartQty > 0
+                            ? 'bg-[#153D2A] text-white hover:bg-[#0D2B1D]'
+                            : 'bg-[#F4F5F4] text-[#111312] hover:bg-[#153D2A] hover:text-white'
                       }`}
                     >
-                      {added ? 'Added' : '+ Cart'}
+                      {added
+                        ? `Added (${inCartQty})`
+                        : inCartQty > 0
+                          ? `+ Cart (${inCartQty})`
+                          : '+ Cart'}
                     </button>
                     <button
                       type="button"
