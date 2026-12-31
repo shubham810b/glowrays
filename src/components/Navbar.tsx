@@ -41,14 +41,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   return (
     <header className="sticky top-0 z-40 border-b border-black/5 bg-[#F4F5F4]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-1.5 px-3 py-3 sm:gap-2 sm:px-6">
         {/* Brand */}
         <button
           type="button"
           onClick={() => onTabChange('home')}
-          className="flex shrink-0 items-center gap-2.5 text-left"
+          className="flex shrink-0 items-center gap-2 text-left sm:gap-2.5"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[#153D2A] text-white shadow-sm sm:h-10 sm:w-10">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#153D2A] text-white shadow-sm sm:h-10 sm:w-10 sm:rounded-2xl">
             <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round">
               <circle cx="16" cy="16" r="5" fill="currentColor" stroke="none" />
               <line x1="16" y1="3" x2="16" y2="7" />
@@ -63,7 +63,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </span>
           <div>
             <div className="flex items-center gap-2">
-              <span className="font-display text-2xl font-extrabold uppercase tracking-tight text-[#111312]">
+              <span className="font-display text-xl font-extrabold uppercase tracking-tight text-[#111312] sm:text-2xl">
                 {brandName}
               </span>
               <span className="hidden rounded-full bg-[#153D2A]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#153D2A] xl:inline-block">
@@ -98,12 +98,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Right Controls */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <button
             type="button"
             onClick={onEnableNotifications}
             title={`Daily ${formatTime12(dailyAlertTime24)} Buy Reminder`}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-2 text-xs font-bold shadow-sm transition sm:px-3 ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2 py-2 text-xs font-bold shadow-sm transition sm:px-3 ${
               notificationsGranted && dailyAlertEnabled
                 ? 'border-emerald-600/20 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
                 : 'border-black/10 bg-white text-[#111312] hover:bg-[#F8F9F8]'
@@ -122,7 +122,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             onClick={onInstallApp}
-            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#153D2A]/20 bg-[#153D2A]/10 px-3 py-2 text-xs font-bold text-[#153D2A] shadow-sm transition hover:bg-[#153D2A] hover:text-white"
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-[#153D2A]/20 bg-[#153D2A]/10 px-2.5 py-2 text-xs font-bold text-[#153D2A] shadow-sm transition hover:bg-[#153D2A] hover:text-white sm:gap-1.5 sm:px-3"
           >
             <Download className="h-3.5 w-3.5 shrink-0" />
             <span>
@@ -148,7 +148,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             type="button"
             onClick={onOpenCart}
             data-testid="open-cart-btn"
-            className="relative inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#111312] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#222624] active:scale-[0.98] sm:px-4"
+            className="relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-[#111312] px-3 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#222624] active:scale-[0.98] sm:gap-2 sm:px-4"
           >
             <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
             <span>Cart</span>
