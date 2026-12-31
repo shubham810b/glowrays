@@ -197,6 +197,14 @@ export function App() {
     );
   };
 
+  const handleAdjustProductCart = (product: ProductSlot, delta: number) => {
+    if (delta > 0) {
+      addToCart(product, delta);
+    } else if (delta < 0) {
+      handleUpdateCartQty(product.id, delta);
+    }
+  };
+
   const handleRemoveCartItem = (id: string) => {
     setCart((prev) => prev.filter((item) => item.id !== id));
   };
@@ -266,7 +274,7 @@ export function App() {
           onEnableNotifications={() => {
             void handleEnableNotifications();
           }}
-          onAddToCart={addToCart}
+          onAdjustCart={handleAdjustProductCart}
           onSelectProduct={handleSelectProduct}
           onNavigate={setActiveTab}
           phonePreview={phonePreview}

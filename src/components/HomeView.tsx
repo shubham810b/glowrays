@@ -23,7 +23,7 @@ interface HomeViewProps {
   notificationConfig: NotificationScheduleConfig;
   notificationsGranted: boolean;
   onEnableNotifications: () => void;
-  onAddToCart: (product: ProductSlot, qty?: number) => void;
+  onAdjustCart: (product: ProductSlot, delta: number) => void;
   onSelectProduct: (product: ProductSlot) => void;
   onNavigate: (tab: AppTab) => void;
   phonePreview: boolean;
@@ -38,37 +38,25 @@ export const HomeView: React.FC<HomeViewProps> = ({
   notificationConfig,
   notificationsGranted,
   onEnableNotifications,
-  onAddToCart,
+  onAdjustCart,
   onSelectProduct,
   onNavigate,
   phonePreview
 }) => {
   const [heroIdx, setHeroIdx] = useState(0);
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
-  const [quantities, setQuantities] = useState<Record<string, number>>({});
 
   const safeIdx = heroIdx % products.length;
   const heroProduct = products[safeIdx];
   const latestOrder = orders[0];
 
-  const getQty = (id: string) => quantities[id] ?? 1;
-
-  const adjustQty = (id: string, delta: number) => {
-    setQuantities((prev) => ({
-      ...prev,
-      [id]: Math.max(1, (prev[id] ?? 1) + delta)
-    }));
-  };
-
   const handleQuickAdd = (product: ProductSlot) => {
-    const qty = getQty(product.id);
-    onAddToCart(product, qty);
+    onAdjustCart(product, 1);
     setJustAddedId(product.id);
     window.setTimeout(() => setJustAddedId((cur) => (cur === product.id ? null : cur)), 1100);
   };
 
   const renderCartStepper = (product: ProductSlot, compact = false) => {
-    const qty = getQty(product.id);
     const inCartQty = cartQuantities[product.id] ?? 0;
     const isAdded = justAddedId === product.id;
 
@@ -80,9 +68,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
       >
         <button
           type="button"
-          aria-label={`Decrease quantity for ${product.name}`}
-          onClick={() => adjustQty(product.id, -1)}
-          disabled={qty <= 1}
+          aria-label={`Decrease cart quantity for ${product.name}`}
+          onClick={() => onAdjustCart(product, -1)}
+          disabled={inCartQty <= 0}
           className={`flex shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40 ${
             compact ? 'h-7 w-7' : 'h-8 w-8'
           }`}
@@ -103,7 +91,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
           )}
           <span className="whitespace-nowrap">
-            {isAdded ? `Added ${qty}!` : compact ? `Add (${qty})` : `Add to Cart (${qty})`}
+            {isAdded ? 'Added!' : compact ? 'Add' : 'Add to Cart'}
           </span>
           <span
             className={`whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums ${
@@ -118,8 +106,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
         <button
           type="button"
-          aria-label={`Increase quantity for ${product.name}`}
-          onClick={() => adjustQty(product.id, 1)}
+          aria-label={`Increase cart quantity for ${product.name}`}
+          onClick={() => handleQuickAdd(product)}
           className={`flex shrink-0 items-center justify-center rounded-full bg-white text-[#111312] transition hover:bg-white/90 ${
             compact ? 'h-7 w-7' : 'h-8 w-8'
           }`}
@@ -154,10 +142,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => onNavigate('products')}
+                onClick={() => onSelectProduct(heroProduct)}
                 className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-white/25"
               >
-                <span>See all 5</span>
+                <span>Detail</span>
                 <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
